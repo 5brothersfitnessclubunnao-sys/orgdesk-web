@@ -1454,5 +1454,182 @@ function downloadJoiningFormPDF() {
   renderPage(0);
 }
 </script>
+
+<!-- ======================================================== -->
+<!-- 📤 UNIVERSAL OLD DATA UPLOAD COMPONENT (Excel/CSV/JSON) -->
+<!-- ======================================================== -->
+<div id="universalOldDataUploadBox" style="max-width:540px;margin:24px auto 14px;background:#101626;border:1.5px dashed #00d2ff;border-radius:14px;padding:14px;color:#fff;font-family:sans-serif;box-sizing:border-box;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <b style="color:#00d2ff;font-size:13px;">📤 पुराना डेटा अपलोड करें (Upload Old Records)</b>
+    <span style="font-size:10px;background:#003344;color:#00d2ff;padding:2px 8px;border-radius:6px;font-weight:700;">Excel / CSV / JSON</span>
+  </div>
+  <p style="font-size:11px;color:#8c9bb5;margin:0 0 10px;line-height:1.4;">
+    यदि आपके पास पुराने ग्राहकों/कर्मचारियों की एक्सेल, CSV या JSON फाइल है, तो यहाँ से 1-क्लिक में सारा डेटा सिस्टम में जोड़ें।
+  </p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="file" id="oldDataFileInput" accept=".csv, .xlsx, .xls, .json" style="display:none" onchange="processUniversalDataUpload(this)">
+    <button type="button" onclick="document.getElementById('oldDataFileInput').click()" style="flex:1;min-width:140px;background:#00d2ff;color:#000;border:none;padding:10px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">
+      📁 फाइल चुनें व अपलोड करें
+    </button>
+    <button type="button" onclick="downloadSampleUploadCSV()" style="background:#1b2540;color:#ffb800;border:1px solid #ffb800;padding:10px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">
+      📥 Sample CSV
+    </button>
+  </div>
+  <div id="uploadStatusMsg" style="font-size:11.5px;color:#00e676;margin-top:8px;font-weight:bold;display:none;"></div>
+</div>
+
+<script>
+function processUniversalDataUpload(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var status = document.getElementById("uploadStatusMsg");
+  status.style.display = "block";
+  status.style.color = "#ffb800";
+  status.textContent = "⏳ फाइल लोड व प्रोसेस हो रही है...";
+
+  var ext = file.name.split('.').pop().toLowerCase();
+  var reader = new FileReader();
+
+  if (ext === "json") {
+    reader.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        if (!Array.isArray(data)) data = [data];
+        mergeUploadedRecords(data);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + data.length + " पुराने रिकॉर्ड्स सफलतापूर्वक जोड़ दिए गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ अमान्य JSON फाइल!";
+      }
+    };
+    reader.readAsText(file);
+  } else if (ext === "csv" || ext === "txt") {
+    reader.onload = function(e) {
+      try {
+        var text = e.target.result;
+        var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+        if (lines.length < 2) {
+          status.style.color = "#ff5252";
+          status.textContent = "❌ फाइल में कोई डेटा नहीं है!";
+          return;
+        }
+        var headers = lines[0].split(',').map(function(h){ return h.replace(/["']/g, '').trim().toLowerCase(); });
+        var records = [];
+        for (var i = 1; i < lines.length; i++) {
+          var vals = lines[i].split(',').map(function(v){ return v.replace(/["']/g, '').trim(); });
+          var obj = { id: Date.now() + i };
+          headers.forEach(function(h, idx) {
+            var val = vals[idx] || "";
+            if (h.includes("name") || h.includes("नाम")) obj.name = val;
+            else if (h.includes("phone") || h.includes("mobile") || h.includes("फोन")) obj.phone = val;
+            else if (h.includes("fee") || h.includes("amount") || h.includes("रकम")) obj.totalFee = Number(val) || 500;
+            else if (h.includes("date") || h.includes("join") || h.includes("तारीख")) obj.joinDate = val;
+            else if (h.includes("father") || h.includes("पिता")) obj.parentName = val;
+            else if (h.includes("role") || h.includes("designation") || h.includes("पद")) obj.role = val;
+            else if (h.includes("salary") || h.includes("वेतन")) obj.salary = Number(val) || 0;
+            else if (h.includes("status") || h.includes("स्थिति")) obj.status = val;
+            else obj[h] = val;
+          });
+          if (obj.name || obj.phone) {
+            if (!obj.status) obj.status = "Paid";
+            records.push(obj);
+          }
+        }
+        mergeUploadedRecords(records);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + records.length + " पुराने रिकॉर्ड्स सफलतापूर्वक जोड़ दिए गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ CSV प्रोसेस करने में त्रुटि: " + err.message;
+      }
+    };
+    reader.readAsText(file);
+  } else if (ext === "xlsx" || ext === "xls") {
+    if (typeof XLSX === "undefined") {
+      var script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+      script.onload = function() { processUniversalDataUpload(input); };
+      document.head.appendChild(script);
+      return;
+    }
+    reader.onload = function(e) {
+      try {
+        var data = new Uint8Array(e.target.result);
+        var workbook = XLSX.read(data, {type: 'array'});
+        var sheetName = workbook.SheetNames[0];
+        var sheet = workbook.Sheets[sheetName];
+        var json = XLSX.utils.sheet_to_json(sheet);
+        mergeUploadedRecords(json);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + json.length + " पुराने रिकॉर्ड्स सफलतापूर्वक लोड हो गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ Excel प्रोसेस करने में त्रुटि!";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function mergeUploadedRecords(newArr) {
+  if (!Array.isArray(newArr) || !newArr.length) return;
+  
+  // Detect if staff or member
+  var isStaffPage = window.location.pathname.includes("staff") || document.getElementById("stfRole");
+  var storageKeys = isStaffPage ? ["bfc_staff_list", "5BFC_EMPLOYEES", "om_staff_master_v2"] : ["5BFC_MEMBERS", "bbf_master_records_v4", "5bfc_admissions"];
+  
+  storageKeys.forEach(function(k) {
+    var existing = [];
+    try { existing = JSON.parse(localStorage.getItem(k) || "[]"); } catch(e){}
+    var phoneMap = {};
+    existing.forEach(function(item){ if(item.phone) phoneMap[String(item.phone).slice(-10)] = true; });
+    
+    newArr.forEach(function(row) {
+      var p = String(row.phone || "").replace(/\D/g, "").slice(-10);
+      if (!p || !phoneMap[p]) {
+        if (!row.id) row.id = Date.now() + Math.floor(Math.random()*1000);
+        existing.push(row);
+        if (p) phoneMap[p] = true;
+      }
+    });
+    localStorage.setItem(k, JSON.stringify(existing));
+  });
+
+  // Also sync to cloud if db available
+  if (typeof db !== "undefined" && db.collection) {
+    try {
+      var colName = isStaffPage ? "staff" : "members";
+      newArr.forEach(function(row) {
+        var docId = String(row.id || row.phone || Date.now());
+        db.collection(colName).doc(docId).set(row, { merge: true }).catch(function(){});
+      });
+    } catch(e){}
+  }
+
+  // Refresh table if render function exists
+  if (typeof renderAdminTable === "function") renderAdminTable();
+  if (typeof renderRemoveList === "function") renderRemoveList();
+  if (typeof renderCollection === "function") renderCollection();
+  if (typeof renderMemberAttendance === "function") renderMemberAttendance();
+  if (typeof renderEmployeeAttendance === "function") renderEmployeeAttendance();
+}
+
+function downloadSampleUploadCSV() {
+  var isStaff = window.location.pathname.includes("staff") || document.getElementById("stfRole");
+  var sample = isStaff 
+    ? "Name,Phone,Role,Salary,JoiningDate,FatherName,Address\nRahul Sharma,9876543210,Trainer,15000,2026-01-10,Ramesh Sharma,Unnao\nAmit Kumar,9876543211,Support,8000,2026-02-01,Sohan Kumar,Kanpur"
+    : "Name,Phone,PlanFee,PaidFee,JoiningDate,ParentName,Address,Batch\nRohit Singh,9876543210,500,500,2026-10-01,Suresh Singh,Unnao,Morning\nVikas Verma,9876543212,500,500,2026-10-05,Mahesh Verma,Akrampur,Evening";
+  
+  var blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = isStaff ? "Sample_Staff_Upload.csv" : "Sample_Members_Upload.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+</script>
+
 </body>
 </html>

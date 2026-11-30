@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Om Software — Commercial Gym Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #070913;
+  --panel: #0e1322;
+  --card: #131a30;
+  --border: #232d4b;
+  --gold: #ffb800;
+  --cyan: #00d2ff;
+  --green: #00e676;
+  --purple: #b388ff;
+  --orange: #ff9100;
+  --red: #ff5252;
+  --text: #ffffff;
+  --muted: #8c9bb5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 80px; min-height: 100vh; max-width: 640px; margin: 0 auto; }
+
+/* HEADER */
+header {
+  text-align: center; padding: 14px 10px; margin-bottom: 14px;
+  background: linear-gradient(145deg, #182240, #0a0e1c);
+  border: 1.5px solid var(--cyan); border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 210, 255, 0.12);
+}
+header h1 { font-size: 19px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+header h1 span { color: var(--cyan); }
+header p { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.gym-branding-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #0b1224; border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px 12px; margin-top: 8px; font-size: 11.5px;
+}
+
+/* TILES GRID */
+.grid-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.tile {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 12px 10px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 84px; transition: transform 0.1s, border-color 0.15s;
+  user-select: none; text-decoration: none; color: #fff;
+}
+.tile:active { transform: scale(0.97); }
+.tile .num { font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
+.tile .ico { font-size: 24px; margin-bottom: 4px; }
+.tile .lbl { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.2; }
+.tile.c-gold { border-color: var(--gold); }
+.tile.c-gold .lbl { color: var(--gold); }
+.tile.c-cyan { border-color: var(--cyan); }
+.tile.c-cyan .lbl { color: var(--cyan); }
+.tile.c-green { border-color: var(--green); }
+.tile.c-green .lbl { color: var(--green); }
+.tile.c-orange { border-color: var(--orange); }
+.tile.c-orange .lbl { color: var(--orange); }
+.tile.c-purple { border-color: var(--purple); }
+.tile.c-purple .lbl { color: var(--purple); }
+.tile.c-red { border-color: var(--red); }
+.tile.c-red .lbl { color: var(--red); }
+
+/* PORTAL FULL SCREEN MODAL / SHEET */
+.portal-view {
+  display: none; position: fixed; inset: 0; background: var(--bg);
+  z-index: 999; overflow-y: auto; padding: 14px 12px 60px; max-width: 640px; margin: 0 auto;
+}
+.portal-view.active { display: block; }
+.p-hdr {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px; background: var(--panel); border: 1.5px solid var(--border);
+  border-radius: 14px; margin-bottom: 14px; position: sticky; top: 0; z-index: 10;
+}
+.p-hdr h2 { font-size: 15px; font-weight: 900; color: var(--cyan); display: flex; align-items: center; gap: 8px; }
+.btn-close {
+  background: rgba(255, 82, 82, 0.15); border: 1px solid var(--red);
+  color: var(--red); padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer;
+}
+
+/* FORM STYLES */
+.fg { margin-bottom: 12px; }
+.fg label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+.fc {
+  width: 100%; background: #080c16; border: 1px solid var(--border);
+  color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-family: inherit;
+}
+.fc:focus { outline: none; border-color: var(--cyan); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-act {
+  width: 100%; padding: 12px; border-radius: 10px; border: 0;
+  font-size: 13.5px; font-weight: 900; cursor: pointer; margin-top: 8px;
+}
+.btn-cyan { background: var(--cyan); color: #000; }
+.btn-gold { background: var(--gold); color: #000; }
+.btn-green { background: var(--green); color: #000; }
+
+/* STATS CARDS */
+.stat-box {
+  background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 10px; text-align: center;
+}
+.stat-box.highlight { border-color: var(--gold); background: linear-gradient(145deg, #241d08, #111625); }
+.stat-val { font-size: 26px; font-weight: 900; margin: 4px 0; }
+.stat-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+/* LIST CARDS */
+.item-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.4;
+}
+.item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.item-name { font-weight: 800; font-size: 14px; color: #fff; }
+.item-tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+.tag-paid { background: rgba(0, 230, 118, 0.15); color: var(--green); border: 1px solid var(--green); }
+.tag-due { background: rgba(255, 82, 82, 0.15); color: var(--red); border: 1px solid var(--red); }
+.tag-lead { background: rgba(255, 184, 0, 0.15); color: var(--gold); border: 1px solid var(--gold); }
+
+/* QUICK ACTION BUTTONS (CALL / WHATSAPP / EMAIL) */
+.action-row { display: flex; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #1c253d; }
+.btn-mini {
+  flex: 1; padding: 6px 4px; border-radius: 6px; border: 0; font-size: 11.5px;
+  font-weight: 800; cursor: pointer; text-align: center; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.bm-call { background: #1565c0; color: #fff; }
+.bm-wa { background: #25d366; color: #000; }
+.bm-mail { background: #424242; color: #fff; }
+.bm-status { background: #2e7d32; color: #fff; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+.tab-btn {
+  flex: 1; min-width: 90px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--muted); font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+}
+.tab-btn.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+
+/* FULL FRAME OVERLAY FOR STANDALONE RICH PORTALS */
+.portal-iframe-overlay {
+  display: none; position: fixed; inset: 0; background: #000; z-index: 100000;
+  flex-direction: column; width: 100%; height: 100%;
+}
+.portal-iframe-overlay.active { display: flex; }
+.p-iframe-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #101524; border-bottom: 1.5px solid var(--cyan); padding: 10px 14px;
+}
+.p-iframe-bar b { color: var(--cyan); font-size: 14px; }
+.p-iframe-bar .btn-close-frame {
+  background: var(--red); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px;
+  font-weight: 800; font-size: 12px; cursor: pointer;
+}
+.portal-iframe { width: 100%; height: 100%; border: 0; flex: 1; background: #050505; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>OM <span>SOFTWARE</span> LITE</h1>
+  <p id="headerSubtitle">Universal Commercial Gym &amp; Business Management Portal</p>
+  <div class="gym-branding-bar">
+    <span id="displayGymName" style="color:var(--gold);font-weight:bold">Gym: My Fitness Club</span>
+    <button type="button" onclick="editGymSettings()" style="background:#1e293b;border:1px solid #444;color:#00d2ff;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:bold;cursor:pointer">⚙️ Gym Setup</button>
+  </div>
+</header>
+
+<!-- TILES NAVIGATION -->
+<main class="grid-tiles">
+  <!-- 01 LIVE DASHBOARD -->
+  <div class="tile c-cyan" onclick="openPortal('portLiveDash')">
+    <div class="num">01</div>
+    <div class="ico">📊</div>
+    <div class="lbl">Live Dashboard</div>
+  </div>
+
+  <!-- 02 ADMISSION FORM (DIRECT OPENS ADMISSION.HTML) -->
+  <div class="tile c-green" onclick="openRichPortal('admission.html', '📝 Admission Form Portal')">
+    <div class="num">02</div>
+    <div class="ico">📝</div>
+    <div class="lbl">Admission Form</div>
+  </div>
+
+  <!-- 03 MEMBER ATTENDANCE (MEMBER ONLY) -->
+  <div class="tile c-cyan" onclick="openPortal('portMemberAttend')">
+    <div class="num">03</div>
+    <div class="ico">✅</div>
+    <div class="lbl">Member Attendance</div>
+  </div>
+
+  <!-- 04 EMPLOYEE ATTENDANCE (EMPLOYEE ONLY SEARCH & 1-30 CYCLE) -->
+  <div class="tile c-purple" onclick="openPortal('portStaffAttend')">
+    <div class="num">04</div>
+    <div class="ico">🧑‍💼</div>
+    <div class="lbl">Employee Attendance</div>
+  </div>
+
+  <!-- 05 PAY FEES (DIRECT OPENS PAY.HTML) -->
+  <div class="tile c-gold" onclick="openRichPortal('pay.html', '💳 Pay Fees &amp; Invoice Portal')">
+    <div class="num">05</div>
+    <div class="ico">💳</div>
+    <div class="lbl">Pay Fees</div>
+  </div>
+
+  <!-- 06 EMPLOYEE JOINING & ID (DIRECT OPENS STAFF-JOIN.HTML) -->
+  <div class="tile c-cyan" onclick="openRichPortal('staff-join.html', '🆕 Employee Joining &amp; Service Form')">
+    <div class="num">06</div>
+    <div class="ico">🆕</div>
+    <div class="lbl">Employee Joining &amp; ID</div>
+  </div>
+
+  <!-- 07 ENQUIRY DESK & CRM PIPELINE -->
+  <div class="tile c-orange" onclick="openPortal('portEnquiry')">
+    <div class="num">07</div>
+    <div class="ico">📞</div>
+    <div class="lbl">Enquiry Desk &amp; Leads</div>
+  </div>
+
+  <!-- 08 TOTAL COLLECTION (COLLECTION ENGINE) -->
+  <div class="tile c-gold" onclick="openRichPortal('collection.html', '💰 Total Monthly Collection &amp; Export')">
+    <div class="num">08</div>
+    <div class="ico">💰</div>
+    <div class="lbl">Total Collection</div>
+  </div>
+
+  <!-- 09 FEES PENDING (AUTO LATE DAYS & WHATSAPP) -->
+  <div class="tile c-red" onclick="openPortal('portFeesPending')">
+    <div class="num">09</div>
+    <div class="ico">📅</div>
+    <div class="lbl">Fees Pending</div>
+  </div>
+
+  <!-- 10 SALARY & PAY SLIP -->
+  <div class="tile c-purple" onclick="openPortal('portSalary')">
+    <div class="num">10</div>
+    <div class="ico">💼</div>
+    <div class="lbl">Salary &amp; Pay Slip</div>
+  </div>
+
+  <!-- 11 MANAGER PORTAL -->
+  <div class="tile c-orange" onclick="openPortal('portManager')">
+    <div class="num">11</div>
+    <div class="ico">👔</div>
+    <div class="lbl">Manager Portal</div>
+  </div>
+
+  <!-- 12 EMPLOYEE IDS & LINK -->
+  <div class="tile c-green" onclick="openPortal('portEmployeeList')">
+    <div class="num">12</div>
+    <div class="ico">🔑</div>
+    <div class="lbl">Employee IDs &amp; Link</div>
+  </div>
+
+  <!-- 13 UPGRADE PLANS -->
+  <div class="tile c-gold" onclick="openPortal('portUpgrade')">
+    <div class="num">13</div>
+    <div class="ico">⬆️</div>
+    <div class="lbl">Upgrade Plan</div>
+  </div>
+
+  <!-- 14 MASTER UNIVERSAL SEARCH -->
+  <div class="tile c-cyan" onclick="openPortal('portMaster')">
+    <div class="num">14</div>
+    <div class="ico">🔍</div>
+    <div class="lbl">Master Universal Search</div>
+  </div>
+</main>
+
+<!-- UPLOAD OLD DATA BUTTON ON MAIN SCREEN TOO -->
+<div id="mainOldDataUploadBox"></div>
+
+<!-- IFRAME OVERLAY FOR STANDALONE RICH PAGES (ADMISSION, PAY, STAFF-JOIN, COLLECTION) -->
+<div class="portal-iframe-overlay" id="richFrameOverlay">
+  <div class="p-iframe-bar">
+    <b id="richFrameTitle">Portal</b>
+    <button type="button" class="btn-close-frame" onclick="closeRichPortal()">✕ बंद करें (Back)</button>
+  </div>
+  <iframe id="richFrame" class="portal-iframe" src="about:blank"></iframe>
+</div>
+
+<!-- ========================================== -->
+<!-- 01. LIVE DASHBOARD FULL PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portLiveDash">
+  <div class="p-hdr">
+    <h2>📊 Live Gym Analytics Dashboard</h2>
+    <button class="btn-close" onclick="closePortal('portLiveDash')">बंद करें ✕</button>
+  </div>
+
+  <div class="stat-box highlight">
+    <div class="stat-sub">इस महीने का कुल कलेक्शन (Total Income This Month)</div>
+    <div class="stat-val" style="color:var(--gold)" id="dbTotalMonthIncome">₹0</div>
+    <div style="display:flex;justify-content:space-around;margin-top:8px;font-size:12px;color:#ddd">
+      <div>💵 Cash: <b id="dbCashIncome" style="color:#fff">₹0</b></div>
+      <div>📲 Online/UPI: <b id="dbOnlineIncome" style="color:var(--cyan)">₹0</b></div>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="stat-box">
+      <div class="stat-sub">कुल जिम सदस्य (Total Gym Admissions)</div>
+      <div class="stat-val" style="color:#fff" id="dbTotalMembers">0</div>
+      <div class="stat-sub" style="color:var(--green)">सक्रिय जिम डेटाबेस</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-sub">इस महीने नए एडमिशन (New Admissions)</div>
+      <div class="stat-val" style="color:var(--cyan)" id="dbNewAdmCount">0</div>
+      <div class="stat-sub" id="dbNewAdmAmount" style="color:var(--gold)">₹0 कलेक्शन</div>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="stat-box">
+      <div class="stat-sub">मासिक फीस कलेक्शन (Monthly Fees)</div>
+      <div class="stat-val" style="color:var(--green)" id="dbFeesAmount">₹0</div>
+      <div class="stat-sub" id="dbFeesCount">0 पेमेंट्स</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-sub">सप्लीमेंट स्टोर सेल (Supplements)</div>
+      <div class="stat-val" style="color:var(--purple)" id="dbSupAmount">₹0</div>
+      <div class="stat-sub" id="dbSupCount">0 सेल्स</div>
+    </div>
+  </div>
+
+  <div class="stat-box">
+    <div class="stat-sub">बकाया फीस वाले सदस्य (Pending Fees Members)</div>
+    <div class="stat-val" style="color:var(--red)" id="dbPendingCount">0</div>
+    <button class="btn-act btn-cyan" onclick="closePortal('portLiveDash');openPortal('portFeesPending')">बकाया लिस्ट देखें ➔</button>
+  </div>
+
+  <!-- Uploader at bottom of Live Dashboard -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 03. MEMBER ATTENDANCE PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portMemberAttend">
+  <div class="p-hdr">
+    <h2>✅ सदस्य उपस्थिति (Member Attendance)</h2>
+    <button class="btn-close" onclick="closePortal('portMemberAttend')">बंद करें ✕</button>
+  </div>
+
+  <div class="fg">
+    <input type="text" class="fc" id="searchMemAttend" placeholder="🔍 सदस्य का नाम या मोबाइल नंबर खोजें..." oninput="renderMemberAttendance()">
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabMemAll" onclick="setMemAttendBatch('all')">सभी सदस्य</button>
+    <button class="tab-btn" id="tabMemMorn" onclick="setMemAttendBatch('Morning')">Morning</button>
+    <button class="tab-btn" id="tabMemEve" onclick="setMemAttendBatch('Evening')">Evening</button>
+  </div>
+
+  <div id="listMemberAttendance"></div>
+
+  <!-- Uploader at bottom of Member Attendance -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 04. EMPLOYEE ATTENDANCE PORTAL (STRICTLY STAFF SEARCH) -->
+<!-- ========================================== -->
+<div class="portal-view" id="portStaffAttend">
+  <div class="p-hdr">
+    <h2>🧑‍💼 कर्मचारी उपस्थिति (Employee Attendance)</h2>
+    <button class="btn-close" onclick="closePortal('portStaffAttend')">बंद करें ✕</button>
+  </div>
+
+  <div style="background:#10172a;border:1px solid #1e293b;padding:10px;border-radius:10px;font-size:12px;color:var(--cyan);margin-bottom:12px">
+    📌 यहाँ केवल जिम कर्मचारियों (Trainer, Manager, Helper, Reception) की हाजिरी 1 से 30 तारीख की सैलरी साइकिल पर दर्ज होती है। सदस्य नहीं दिखेंगे।
+  </div>
+
+  <div class="fg">
+    <input type="text" class="fc" id="searchEmpAttend" placeholder="🔍 केवल कर्मचारी का नाम या पद खोजें..." oninput="renderEmployeeAttendance()">
+  </div>
+
+  <div id="listEmployeeAttendance"></div>
+
+  <!-- Uploader at bottom of Employee Attendance -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 07. ENQUIRY DESK & CRM PIPELINE PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portEnquiry">
+  <div class="p-hdr">
+    <h2>📞 Enquiry Desk &amp; CRM Pipeline</h2>
+    <button class="btn-close" onclick="closePortal('portEnquiry')">बंद करें ✕</button>
+  </div>
+
+  <!-- ENQUIRY FORM -->
+  <form onsubmit="handleNewEnquiry(event)" style="background:var(--panel);padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px">
+    <div style="font-size:13px;font-weight:800;color:var(--orange);margin-bottom:10px">➕ नई पूछताछ (New Lead / Enquiry)</div>
+    
+    <div class="fg">
+      <label>ग्राहक किसके माध्यम से आया? (Enquiry Source) *</label>
+      <select class="fc" id="enqSource" required>
+        <option value="Walk-in">Walk-in (स्वयं आकर पूछा)</option>
+        <option value="Instagram Ad">Instagram / Facebook Ad</option>
+        <option value="Social Media">Social Media Organic</option>
+        <option value="Friend Referral">दोस्त / सदस्य के सुझाव पर (Referral)</option>
+      </select>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>ग्राहक का नाम *</label>
+        <input type="text" class="fc" id="enqName" required placeholder="नाम">
+      </div>
+      <div class="fg">
+        <label>मोबाइल नंबर *</label>
+        <input type="tel" class="fc" id="enqPhone" maxlength="10" required placeholder="मोबाइल नंबर">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>कब से जॉइन करना चाहते हैं? *</label>
+        <input type="date" class="fc" id="enqJoinDate" required>
+      </div>
+      <div class="fg">
+        <label>इच्छुक प्लान</label>
+        <select class="fc" id="enqPlan">
+          <option value="Monthly 500">Monthly 500</option>
+          <option value="Quarterly 1200">Quarterly 1200</option>
+          <option value="Annual 4000">Annual 4000</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>पता / रिमार्क</label>
+      <input type="text" class="fc" id="enqAddress" placeholder="मोहल्ला / शहर व नोट">
+    </div>
+
+    <button type="submit" class="btn-act btn-gold">📥 Enquiry Pipeline में सेव करें</button>
+  </form>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabEnqAll" onclick="filterEnquiry('all')">सभी (All)</button>
+    <button class="tab-btn" id="tabEnqFollow" onclick="filterEnquiry('Follow-up')">Follow-up</button>
+    <button class="tab-btn" id="tabEnqInt" onclick="filterEnquiry('Interested')">Interested</button>
+    <button class="tab-btn" id="tabEnqNotInt" onclick="filterEnquiry('Not-Interested')">Not Interested</button>
+  </div>
+
+  <div id="listEnquiries"></div>
+
+  <!-- Uploader at bottom of Enquiry Desk -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 09. FEES PENDING PORTAL (WHATSAPP REMINDER) -->
+<!-- ========================================== -->
+<div class="portal-view" id="portFeesPending">
+  <div class="p-hdr">
+    <h2>📅 Fees Pending &amp; WhatsApp Due Alerts</h2>
+    <button class="btn-close" onclick="closePortal('portFeesPending')">बंद करें ✕</button>
+  </div>
+
+  <div class="fg">
+    <input type="text" class="fc" id="searchPending" placeholder="🔍 बकाया सदस्य खोजें..." oninput="renderFeesPending()">
+  </div>
+
+  <div id="listFeesPending"></div>
+
+  <!-- Uploader at bottom of Fees Pending -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 10. SALARY & COMMERCIAL PAY SLIP PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portSalary">
+  <div class="p-hdr">
+    <h2>💼 Salary Structure &amp; Payslip Generator</h2>
+    <button class="btn-close" onclick="closePortal('portSalary')">बंद करें ✕</button>
+  </div>
+
+  <form onsubmit="handleGenerateSalarySlip(event)">
+    <div class="fg">
+      <label>कर्मचारी चुनें *</label>
+      <select class="fc" id="salEmpSelect" onchange="autoFillSalaryEmp()" required>
+        <option value="">-- कर्मचारी चुनें --</option>
+      </select>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>सैलरी महीना (Month Cycle 1 to 30) *</label>
+        <input type="month" class="fc" id="salMonth" required>
+      </div>
+      <div class="fg">
+        <label>मूल वेतन (Base Salary ₹) *</label>
+        <input type="number" class="fc" id="salBase" required>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>इंसेंटिव / HRA / बोनस (₹)</label>
+        <input type="number" class="fc" id="salIncentive" value="0">
+      </div>
+      <div class="fg">
+        <label>कटौती / एडवांस कटौती (₹)</label>
+        <input type="number" class="fc" id="salDeduction" value="0">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>महीने में कुल कार्य दिवस</label>
+        <input type="number" class="fc" id="salTotalDays" value="30">
+      </div>
+      <div class="fg">
+        <label>उपस्थित दिन (Present Days)</label>
+        <input type="number" class="fc" id="salPresentDays" value="30">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-act btn-gold">📄 सैलरी स्लिप जनरेट करें (Print/PDF)</button>
+  </form>
+
+  <div id="salarySlipOutput" style="margin-top:16px"></div>
+
+  <!-- Uploader at bottom of Salary -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 11. MANAGER PORTAL (MULTI-BRANCH ISOLATION) -->
+<!-- ========================================== -->
+<div class="portal-view" id="portManager">
+  <div class="p-hdr">
+    <h2>👔 Branch Manager Command Centre</h2>
+    <button class="btn-close" onclick="closePortal('portManager')">बंद करें ✕</button>
+  </div>
+
+  <div class="fg">
+    <label>ब्रांच चुनें (Select Managed Branch)</label>
+    <select class="fc" id="mgrBranchSelect" onchange="renderManagerBranchStats()">
+      <option value="Main Branch">Main Branch</option>
+      <option value="Branch-2">Branch-2</option>
+    </select>
+  </div>
+
+  <div class="stat-box">
+    <div class="stat-sub">इस ब्रांच के कुल कर्मचारी (Branch Staff)</div>
+    <div class="stat-val" style="color:var(--cyan)" id="mgrStaffCount">0</div>
+  </div>
+
+  <div class="row-2">
+    <div class="stat-box">
+      <div class="stat-sub">ब्रांच स्टाफ आज उपस्थित</div>
+      <div class="stat-val" style="color:var(--green)" id="mgrStaffPresent">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-sub">ब्रांच नए एडमिशन</div>
+      <div class="stat-val" style="color:var(--gold)" id="mgrBranchAdmissions">0</div>
+    </div>
+  </div>
+
+  <div class="stat-box highlight">
+    <div class="stat-sub">ब्रांच मासिक कलेक्शन</div>
+    <div class="stat-val" style="color:var(--gold)" id="mgrBranchIncome">₹0</div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 12. EMPLOYEE IDS & SECURE JOINING LINK PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portEmployeeList">
+  <div class="p-hdr">
+    <h2>🔑 Employee Directory &amp; Share Link</h2>
+    <button class="btn-close" onclick="closePortal('portEmployeeList')">बंद करें ✕</button>
+  </div>
+
+  <div style="background:#0c1524;border:1px dashed var(--cyan);padding:12px;border-radius:12px;margin-bottom:14px">
+    <div style="font-size:12.5px;font-weight:800;color:var(--cyan)">🔗 सीनियर स्टाफ / HR जॉइनिंग लिंक:</div>
+    <p style="font-size:11px;color:#aaa;margin-top:4px">इस लिंक को कॉपी करके नए कर्मचारी को भेजें ताकि वे अपना ऑनबोर्डिंग फॉर्म भर सकें।</p>
+    <button class="btn-act btn-cyan" style="padding:8px" onclick="copyStaffJoiningLink()">📋 Copy Staff Joining Link</button>
+  </div>
+
+  <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px">👥 एक्टिव कर्मचारी (Masked Security Mode):</div>
+  <div id="listMaskedEmployees"></div>
+
+  <!-- Uploader at bottom of Employee Directory -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- 13. COMMERCIAL UPGRADE PLANS PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portUpgrade">
+  <div class="p-hdr">
+    <h2>⬆️ Commercial Software Plans</h2>
+    <button class="btn-close" onclick="closePortal('portUpgrade')">बंद करें ✕</button>
+  </div>
+
+  <div class="stat-box" style="border-color:var(--cyan);text-align:left;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="color:var(--cyan);font-size:16px">🚀 Single Gym Starter</h3>
+      <span style="font-size:18px;font-weight:900;color:#fff">₹499 <span style="font-size:11px;color:#888">/महीना</span></span>
+    </div>
+    <ul style="font-size:12px;color:#ccc;margin-top:10px;padding-left:18px;line-height:1.6">
+      <li>100 सदस्यों तक एडमिशन व फीस मैनेजमेंट</li>
+      <li>Selfie Attendance Kiosk</li>
+      <li>WhatsApp Due Reminder संदेश</li>
+      <li>बेसिक कलेक्शन एक्सेल डाउनलोड</li>
+    </ul>
+    <button class="btn-act btn-cyan" onclick="alert('Starter Plan Request Sent!')">Starter Plan चुनें</button>
+  </div>
+
+  <div class="stat-box highlight" style="text-align:left;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="color:var(--gold);font-size:16px">👑 Pro Club Suite</h3>
+      <span style="font-size:18px;font-weight:900;color:#fff">₹999 <span style="font-size:11px;color:#888">/महीना</span></span>
+    </div>
+    <ul style="font-size:12px;color:#ccc;margin-top:10px;padding-left:18px;line-height:1.6">
+      <li>अनलिमिटेड जिम सदस्य + स्टाफ हाजिरी</li>
+      <li>कर्मचारी सैलरी स्लिप और CRM Enquiry Pipeline</li>
+      <li>ब्रांच मैनेजर रोल और मास्क की गई सुरक्षा</li>
+      <li>सप्लीमेंट इन्वेंटरी व फुल कलेक्शन बहीखाता</li>
+    </ul>
+    <button class="btn-act btn-gold" onclick="alert('Pro Club Suite Request Sent!')">Pro Suite एक्टिव करें</button>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 14. MASTER UNIVERSAL SEARCH PORTAL -->
+<!-- ========================================== -->
+<div class="portal-view" id="portMaster">
+  <div class="p-hdr">
+    <h2>🔍 Master Universal 1-Second Search</h2>
+    <button class="btn-close" onclick="closePortal('portMaster')">बंद करें ✕</button>
+  </div>
+
+  <div class="fg">
+    <label>पूरे डेटाबेस में नाम या मोबाइल नंबर खोजें (सदस्य व कर्मचारी दोनों):</label>
+    <input type="text" class="fc" id="masterSearchInput" placeholder="उदा: अमित या 98765..." oninput="executeMasterSearch()">
+  </div>
+
+  <div id="masterSearchResults"></div>
+
+  <!-- Uploader at bottom of Master Search -->
+  <div class="portal-upload-container"></div>
+</div>
+
+<script>
+// ==========================================
+// DYNAMIC GYM BRANDING ENGINE (NO HARDCODED DATA)
+// ==========================================
+function getGymProfile() {
+  try {
+    return JSON.parse(localStorage.getItem("om_gym_profile") || "{}");
+  } catch(e) { return {}; }
+}
+
+function setGymProfile(p) {
+  localStorage.setItem("om_gym_profile", JSON.stringify(p));
+  renderGymBranding();
+}
+
+function renderGymBranding() {
+  var p = getGymProfile();
+  var name = p.name || "My Fitness Club";
+  var addr = p.address || "Main Branch";
+  var phone = p.phone || "";
+  document.getElementById("displayGymName").textContent = "Gym: " + name;
+  var sub = [addr, phone].filter(Boolean).join(" · ");
+  if (sub) document.getElementById("headerSubtitle").textContent = sub;
+}
+
+function editGymSettings() {
+  var p = getGymProfile();
+  var newName = prompt("अपनी जिम का नाम दर्ज करें:", p.name || "My Fitness Club");
+  if (newName === null) return;
+  var newAddr = prompt("जिम का पता / शहर दर्ज करें:", p.address || "");
+  var newPhone = prompt("जिम का फोन नंबर दर्ज करें:", p.phone || "");
+  setGymProfile({
+    name: newName.trim() || "My Fitness Club",
+    address: (newAddr || "").trim(),
+    phone: (newPhone || "").trim()
+  });
+  alert("✅ जिम प्रोफाइल अपडेट हो गई!");
+}
+
+// STORAGE DATA HELPERS
+function getMembers() {
+  return JSON.parse(localStorage.getItem("5BFC_MEMBERS") || localStorage.getItem("bbf_master_records_v4") || "[]");
+}
+function setMembers(arr) {
+  localStorage.setItem("5BFC_MEMBERS", JSON.stringify(arr));
+  localStorage.setItem("bbf_master_records_v4", JSON.stringify(arr));
+}
+
+function getEmployees() {
+  return JSON.parse(localStorage.getItem("bfc_staff_list") || localStorage.getItem("5BFC_EMPLOYEES") || "[]");
+}
+function setEmployees(arr) {
+  localStorage.setItem("bfc_staff_list", JSON.stringify(arr));
+  localStorage.setItem("5BFC_EMPLOYEES", JSON.stringify(arr));
+}
+
+function getEnquiries() {
+  return JSON.parse(localStorage.getItem("5BFC_ENQUIRIES") || "[]");
+}
+function setEnquiries(arr) {
+  localStorage.setItem("5BFC_ENQUIRIES", JSON.stringify(arr));
+}
+
+function getCollections() {
+  return JSON.parse(localStorage.getItem("5BFC_COLLECTIONS") || localStorage.getItem("5bfc_payments") || "[]");
+}
+
+// OPEN STANDALONE FULL RICH PORTALS (ADMISSION.HTML, PAY.HTML, STAFF-JOIN.HTML, COLLECTION.HTML)
+function openRichPortal(url, title) {
+  document.getElementById("richFrameTitle").textContent = title || "Portal";
+  var frame = document.getElementById("richFrame");
+  frame.src = url;
+  document.getElementById("richFrameOverlay").classList.add("active");
+}
+function closeRichPortal() {
+  var overlay = document.getElementById("richFrameOverlay");
+  overlay.classList.remove("active");
+  var frame = document.getElementById("richFrame");
+  frame.src = "about:blank";
+  renderLiveDashboard();
+}
+
+// PORTAL NAVIGATION
+function openPortal(id) {
+  document.querySelectorAll('.portal-view').forEach(function(el){
+    el.classList.remove('active');
+    el.style.display = 'none';
+  });
+  var target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    target.style.display = 'block';
+    window.scrollTo(0,0);
+    // Refresh targeted portal data
+    if (id === 'portLiveDash') renderLiveDashboard();
+    if (id === 'portMemberAttend') renderMemberAttendance();
+    if (id === 'portStaffAttend') renderEmployeeAttendance();
+    if (id === 'portEnquiry') renderEnquiries();
+    if (id === 'portFeesPending') renderFeesPending();
+    if (id === 'portSalary') populateSalaryDropdown();
+    if (id === 'portManager') renderManagerBranchStats();
+    if (id === 'portEmployeeList') renderMaskedEmployeeList();
+    if (id === 'portMaster') executeMasterSearch();
+  }
+}
+function closePortal(id) {
+  var target = document.getElementById(id);
+  if (target) {
+    target.classList.remove('active');
+    target.style.display = 'none';
+  }
+}
+
+// 01. LIVE DASHBOARD RENDER
+function renderLiveDashboard() {
+  var members = getMembers();
+  var cols = getCollections();
+  var now = new Date();
+  var thisMonthStr = now.toISOString().slice(0, 7);
+
+  var totMembers = members.length;
+  var newAdmCount = 0;
+  var newAdmAmount = 0;
+  var feesCount = 0;
+  var feesAmount = 0;
+  var supCount = 0;
+  var supAmount = 0;
+  var cashTot = 0;
+  var onlineTot = 0;
+
+  cols.forEach(function(c) {
+    if (c.date && c.date.startsWith(thisMonthStr)) {
+      var amt = Number(c.amount || 0);
+      if (c.mode === 'Online' || c.mode === 'UPI') onlineTot += amt;
+      else cashTot += amt;
+
+      if (c.type === 'admission' || c.type === 'newfee') {
+        newAdmCount++;
+        newAdmAmount += amt;
+      } else if (c.type === 'supplement') {
+        supCount++;
+        supAmount += amt;
+      } else {
+        feesCount++;
+        feesAmount += amt;
+      }
+    }
+  });
+
+  var pendingCount = 0;
+  members.forEach(function(m) {
+    if (m.fees !== 'Paid' && m.status !== 'Paid' && m.status !== 'Full Paid' && m.manualStatus !== 'Paid') {
+      pendingCount++;
+    }
+  });
+
+  document.getElementById('dbTotalMembers').textContent = totMembers;
+  document.getElementById('dbNewAdmCount').textContent = newAdmCount;
+  document.getElementById('dbNewAdmAmount').textContent = '₹' + newAdmAmount.toLocaleString('en-IN');
+  document.getElementById('dbFeesAmount').textContent = '₹' + feesAmount.toLocaleString('en-IN');
+  document.getElementById('dbFeesCount').textContent = feesCount + ' पेमेंट्स';
+  document.getElementById('dbSupAmount').textContent = '₹' + supAmount.toLocaleString('en-IN');
+  document.getElementById('dbSupCount').textContent = supCount + ' सेल्स';
+  document.getElementById('dbPendingCount').textContent = pendingCount + ' सदस्य';
+
+  var totMonthIncome = cashTot + onlineTot;
+  document.getElementById('dbTotalMonthIncome').textContent = '₹' + totMonthIncome.toLocaleString('en-IN');
+  document.getElementById('dbCashIncome').textContent = '₹' + cashTot.toLocaleString('en-IN');
+  document.getElementById('dbOnlineIncome').textContent = '₹' + onlineTot.toLocaleString('en-IN');
+}
+
+// 03. MEMBER ATTENDANCE (MEMBER ONLY)
+var currentMemBatch = 'all';
+function setMemAttendBatch(b) {
+  currentMemBatch = b;
+  document.getElementById('tabMemAll').classList.toggle('active', b === 'all');
+  document.getElementById('tabMemMorn').classList.toggle('active', b === 'Morning');
+  document.getElementById('tabMemEve').classList.toggle('active', b === 'Evening');
+  renderMemberAttendance();
+}
+
+function renderMemberAttendance() {
+  var q = (document.getElementById('searchMemAttend').value || '').toLowerCase();
+  var members = getMembers();
+  var container = document.getElementById('listMemberAttendance');
+  container.innerHTML = '';
+
+  var filtered = members.filter(function(m) {
+    var matchQ = (m.name || '').toLowerCase().includes(q) || (m.phone || '').includes(q);
+    var matchB = (currentMemBatch === 'all') || (m.batch === currentMemBatch || (m.slot && m.slot.toLowerCase().includes(currentMemBatch.toLowerCase())));
+    return matchQ && matchB;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:20px">कोई सदस्य नहीं मिला।</div>';
+    return;
+  }
+
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var attendLog = JSON.parse(localStorage.getItem('OM_ATTEND_MEM_' + todayStr) || '{}');
+
+  filtered.forEach(function(m) {
+    var isPresent = !!attendLog[m.id];
+    var isPaid = (m.fees === 'Paid' || m.status === 'Paid' || m.status === 'Full Paid' || m.manualStatus === 'Paid');
+
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">' + m.name + '</div>' +
+        '<span class="item-tag ' + (isPaid ? 'tag-paid' : 'tag-due') + '">' + (isPaid ? 'Fees Paid' : 'Fees Due') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#aaa">📞 ' + m.phone + ' | 🏋️ ' + (m.batch || m.slot || 'Regular') + ' | Joined: ' + (m.joinDate || 'N/A') + '</div>' +
+      '<div class="action-row">' +
+        '<button class="btn-mini ' + (isPresent ? 'bm-status' : 'bm-call') + '" onclick="toggleMemAttend(' + m.id + ')">' +
+          (isPresent ? '✅ Present Marked' : 'Mark Attendance') +
+        '</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function toggleMemAttend(id) {
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var attendLog = JSON.parse(localStorage.getItem('OM_ATTEND_MEM_' + todayStr) || '{}');
+  attendLog[id] = !attendLog[id];
+  localStorage.setItem('OM_ATTEND_MEM_' + todayStr, JSON.stringify(attendLog));
+  renderMemberAttendance();
+}
+
+// 04. EMPLOYEE ATTENDANCE (STRICTLY EMPLOYEE ONLY SEARCH & 1-30 CYCLE)
+function renderEmployeeAttendance() {
+  var q = (document.getElementById('searchEmpAttend').value || '').toLowerCase();
+  var emps = getEmployees();
+  var container = document.getElementById('listEmployeeAttendance');
+  container.innerHTML = '';
+
+  var filtered = emps.filter(function(e) {
+    return (e.name || '').toLowerCase().includes(q) || (e.role || e.designation || '').toLowerCase().includes(q) || (e.phone || '').includes(q);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:20px">कोई कर्मचारी रिकॉर्ड नहीं मिला। नीचे से पुरानी फाइल अपलोड करें या 06 Employee Joining से जोड़ें।</div>';
+    return;
+  }
+
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var attendLog = JSON.parse(localStorage.getItem('OM_ATTEND_EMP_' + todayStr) || '{}');
+
+  filtered.forEach(function(e) {
+    var stat = attendLog[e.id] || 'Absent';
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">' + e.name + ' <span style="font-size:11.5px;color:var(--cyan)">(' + (e.role || e.designation || 'Staff') + ')</span></div>' +
+        '<span class="item-tag" style="background:#1e293b;color:#fff">' + stat + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#aaa">📅 Joining Date: ' + (e.joinDate || e.joiningDate || 'N/A') + ' | 💰 Monthly Sal: ₹' + (e.salary || e.monthlySalary || 0) + '</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin-top:2px">Salary Cycle: 1 से 30 तारीख | Branch: ' + (e.branch || 'Main Branch') + '</div>' +
+      '<div class="action-row">' +
+        '<button class="btn-mini bm-status" onclick="setEmpAttend(\'' + e.id + '\', \'Present\')">✅ Present</button>' +
+        '<button class="btn-mini bm-mail" onclick="setEmpAttend(\'' + e.id + '\', \'Half-Day\')">🌓 Half-Day</button>' +
+        '<button class="btn-mini" style="background:#b71c1c;color:#fff" onclick="setEmpAttend(\'' + e.id + '\', \'Absent\')">❌ Absent</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function setEmpAttend(id, status) {
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var attendLog = JSON.parse(localStorage.getItem('OM_ATTEND_EMP_' + todayStr) || '{}');
+  attendLog[id] = status;
+  localStorage.setItem('OM_ATTEND_EMP_' + todayStr, JSON.stringify(attendLog));
+  renderEmployeeAttendance();
+}
+
+// 07. ENQUIRY DESK & PIPELINE
+function handleNewEnquiry(e) {
+  e.preventDefault();
+  var item = {
+    id: Date.now(),
+    source: document.getElementById('enqSource').value,
+    name: document.getElementById('enqName').value.trim(),
+    phone: document.getElementById('enqPhone').value.trim(),
+    joinDate: document.getElementById('enqJoinDate').value,
+    plan: document.getElementById('enqPlan').value,
+    address: document.getElementById('enqAddress').value.trim(),
+    stage: 'Follow-up',
+    reason: '',
+    remark: ''
+  };
+
+  var list = getEnquiries();
+  list.unshift(item);
+  setEnquiries(list);
+
+  alert('✅ Enquiry Pipeline में सुरक्षित हो गई!');
+  e.target.reset();
+  renderEnquiries();
+}
+
+var currentEnqFilter = 'all';
+function filterEnquiry(st) {
+  currentEnqFilter = st;
+  document.getElementById('tabEnqAll').classList.toggle('active', st === 'all');
+  document.getElementById('tabEnqFollow').classList.toggle('active', st === 'Follow-up');
+  document.getElementById('tabEnqInt').classList.toggle('active', st === 'Interested');
+  document.getElementById('tabEnqNotInt').classList.toggle('active', st === 'Not-Interested');
+  renderEnquiries();
+}
+
+function renderEnquiries() {
+  var list = getEnquiries();
+  var container = document.getElementById('listEnquiries');
+  container.innerHTML = '';
+
+  var filtered = list.filter(function(enq) {
+    if (currentEnqFilter === 'all') return true;
+    return enq.stage === currentEnqFilter;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:20px">कोई Enquiry रिकॉर्ड नहीं मिला।</div>';
+    return;
+  }
+
+  filtered.forEach(function(item) {
+    var card = document.createElement('div');
+    card.className = 'item-card';
+
+    var notIntSnippet = '';
+    if (item.stage === 'Not-Interested') {
+      notIntSnippet = '<div style="color:var(--red);font-size:11.5px;margin-top:4px">⚠️ Reason: ' + (item.reason || 'Not Specified') + ' | Note: ' + (item.remark || '-') + '</div>';
+    }
+
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">' + item.name + ' <span style="font-size:11px;color:var(--gold)">[' + item.source + ']</span></div>' +
+        '<span class="item-tag tag-lead">' + item.stage + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#aaa">📞 ' + item.phone + ' | 🎯 Tentative: ' + item.joinDate + ' | Plan: ' + item.plan + '</div>' +
+      notIntSnippet +
+      '<div class="action-row">' +
+        '<a class="btn-mini bm-call" href="tel:' + item.phone + '">📞 Call</a>' +
+        '<a class="btn-mini bm-wa" target="_blank" href="https://wa.me/91' + item.phone + '?text=नमस्ते ' + encodeURIComponent(item.name) + ' जी, जिम इन्क्वायरी के संबंध में संपर्क करने के लिए धन्यवाद।">💬 WhatsApp</a>' +
+        '<button class="btn-mini bm-status" onclick="setEnqStage(' + item.id + ', \'Interested\')">Interested</button>' +
+        '<button class="btn-mini" style="background:#b71c1c;color:#fff" onclick="promptNotInterested(' + item.id + ')">Not Interested</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function setEnqStage(id, st) {
+  var list = getEnquiries();
+  var item = list.find(function(x){ return x.id === id; });
+  if (item) {
+    item.stage = st;
+    setEnquiries(list);
+    renderEnquiries();
+  }
+}
+
+function promptNotInterested(id) {
+  var reason = prompt("ग्राहक के जॉइन न करने का कारण (Reason):\n1. Price High\n2. Timing Problem\n3. Joined Other Gym\n4. Shifted / Other");
+  if (!reason) return;
+  var remark = prompt("कोई अतिरिक्त रिमार्क (Remark):") || "";
+
+  var list = getEnquiries();
+  var item = list.find(function(x){ return x.id === id; });
+  if (item) {
+    item.stage = 'Not-Interested';
+    item.reason = reason;
+    item.remark = remark;
+    setEnquiries(list);
+    renderEnquiries();
+  }
+}
+
+// 09. FEES PENDING & WHATSAPP
+function renderFeesPending() {
+  var q = (document.getElementById('searchPending').value || '').toLowerCase();
+  var members = getMembers();
+  var container = document.getElementById('listFeesPending');
+  container.innerHTML = '';
+
+  var pendingList = members.filter(function(m) {
+    var matchQ = (m.name || '').toLowerCase().includes(q) || (m.phone || '').includes(q);
+    var isPending = (m.fees !== 'Paid' && m.status !== 'Paid' && m.status !== 'Full Paid' && m.manualStatus !== 'Paid');
+    return matchQ && isPending;
+  });
+
+  if (pendingList.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#00e676;padding:20px">🎉 बहुत बढ़िया! कोई फीस बकाया नहीं है।</div>';
+    return;
+  }
+
+  var today = new Date();
+  pendingList.forEach(function(m) {
+    var lateDays = 15;
+    if (m.joinDate) {
+      var j = new Date(m.joinDate + 'T00:00:00');
+      if (!isNaN(j.getTime())) {
+        var diff = today.getTime() - j.getTime();
+        lateDays = Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24)));
+      }
+    }
+
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">' + m.name + '</div>' +
+        '<span class="item-tag tag-due">' + lateDays + ' दिन से लेट</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#aaa">📞 ' + m.phone + ' | Joining: ' + (m.joinDate || 'N/A') + ' | Plan: ₹' + (m.totalFee || m.amount || 500) + '</div>' +
+      '<div class="action-row">' +
+        '<a class="btn-mini bm-call" href="tel:' + m.phone + '">📞 Call</a>' +
+        '<button class="btn-mini bm-wa" onclick="sendPendingWhatsApp(\'' + m.name + '\', \'' + m.phone + '\', ' + lateDays + ', \'' + (m.joinDate || '') + '\')">💬 WhatsApp Due Msg</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function sendPendingWhatsApp(name, phone, lateDays, jDate) {
+  var cleanPhone = (phone || '').replace(/\D/g, '');
+  if (cleanPhone.length < 10) {
+    alert('अमान्य फोन नंबर!');
+    return;
+  }
+  var p = getGymProfile();
+  var gymName = p.name || "Gym Management";
+  var gymPhone = p.phone || "";
+  var pWithCode = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+  var msg = "नमस्ते " + name + " जी,\n\n" +
+            gymName + " में आपकी जिम मेंबरशिप की फीस पिछले " + lateDays + " दिन से बकाया चल रही है (ज्वाइनिंग: " + jDate + ")।\n\n" +
+            "जिम नियमानुसार आप 1 दिन आएं या पूरे 30 दिन, फीस समय पर देय होती है। कृपया जल्द से जल्द अपनी बकाया फीस जमा करवाएं।\n\n" +
+            "धन्यवाद,\n" + gymName + (gymPhone ? "\n📞 " + gymPhone : "");
+
+  window.open("https://wa.me/" + pWithCode + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// 10. SALARY SLIP GENERATOR
+function populateSalaryDropdown() {
+  var sel = document.getElementById('salEmpSelect');
+  sel.innerHTML = '<option value="">-- कर्मचारी चुनें --</option>';
+  var emps = getEmployees();
+  emps.forEach(function(e, i) {
+    var opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = e.name + ' (' + (e.role || e.designation || 'Staff') + ')';
+    sel.appendChild(opt);
+  });
+  document.getElementById('salMonth').value = new Date().toISOString().slice(0, 7);
+}
+
+function autoFillSalaryEmp() {
+  var idx = document.getElementById('salEmpSelect').value;
+  if (idx === '') return;
+  var emps = getEmployees();
+  var e = emps[Number(idx)];
+  if (e) {
+    document.getElementById('salBase').value = e.salary || e.monthlySalary || 15000;
+  }
+}
+
+function handleGenerateSalarySlip(e) {
+  e.preventDefault();
+  var idx = document.getElementById('salEmpSelect').value;
+  if (idx === '') return;
+  var emps = getEmployees();
+  var emp = emps[Number(idx)];
+
+  var p = getGymProfile();
+  var gymName = p.name || "GYM MANAGEMENT SUITE";
+
+  var month = document.getElementById('salMonth').value;
+  var base = Number(document.getElementById('salBase').value || 0);
+  var inc = Number(document.getElementById('salIncentive').value || 0);
+  var ded = Number(document.getElementById('salDeduction').value || 0);
+  var totDays = Number(document.getElementById('salTotalDays').value || 30);
+  var presDays = Number(document.getElementById('salPresentDays').value || 30);
+
+  var perDay = base / (totDays > 0 ? totDays : 30);
+  var earnedBase = Math.round(perDay * presDays);
+  var netSalary = earnedBase + inc - ded;
+
+  var slipHtml =
+    '<div style="background:#fff;color:#000;padding:16px;border-radius:12px;font-size:12.5px;line-height:1.5">' +
+      '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">' +
+        '<h2 style="font-size:16px;margin:0">' + gymName.toUpperCase() + '</h2>' +
+        '<div style="font-size:11px;color:#555">Salary &amp; Pay Slip · Period: ' + month + '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:8px">' +
+        '<div><b>Employee:</b> ' + emp.name + '<br><b>Role:</b> ' + (emp.role || emp.designation || 'Staff') + '</div>' +
+        '<div><b>Emp Code:</b> ' + (emp.code || emp.id || 'EMP-101') + '<br><b>Working Days:</b> ' + presDays + ' / ' + totDays + '</div>' +
+      '</div>' +
+      '<table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:12px">' +
+        '<tr style="background:#eee"><th>Earnings</th><th style="text-align:right">Amount (₹)</th></tr>' +
+        '<tr><td>Earned Basic Salary</td><td style="text-align:right">₹' + earnedBase + '</td></tr>' +
+        '<tr><td>Incentive / Bonus</td><td style="text-align:right">₹' + inc + '</td></tr>' +
+        '<tr><td>Advance / Deductions</td><td style="text-align:right">-₹' + ded + '</td></tr>' +
+        '<tr style="border-top:2px solid #000;font-weight:900"><td style="padding-top:6px">Net Payable Salary</td><td style="text-align:right;padding-top:6px;font-size:14px">₹' + netSalary + '</td></tr>' +
+      '</table>' +
+      '<div style="text-align:right;margin-top:20px;font-size:11px">Authorized Signatory / Management</div>' +
+      '<button class="btn-act" style="background:#000;color:#fff;margin-top:10px" onclick="window.print()">🖨️ Print / Save PDF</button>' +
+    '</div>';
+
+  document.getElementById('salarySlipOutput').innerHTML = slipHtml;
+}
+
+// 11. MANAGER PORTAL
+function renderManagerBranchStats() {
+  var br = document.getElementById('mgrBranchSelect').value;
+  var emps = getEmployees().filter(function(e){ return (e.branch || 'Main Branch') === br; });
+  var members = getMembers();
+
+  document.getElementById('mgrStaffCount').textContent = emps.length;
+  document.getElementById('mgrStaffPresent').textContent = emps.length > 0 ? emps.length : 0;
+  document.getElementById('mgrBranchAdmissions').textContent = members.length;
+  document.getElementById('mgrBranchIncome').textContent = '₹' + (members.length * 500).toLocaleString('en-IN');
+}
+
+// 12. EMPLOYEE DIRECTORY & MASKED DATA
+function renderMaskedEmployeeList() {
+  var emps = getEmployees();
+  var container = document.getElementById('listMaskedEmployees');
+  container.innerHTML = '';
+
+  if (emps.length === 0) {
+    container.innerHTML = '<div style="color:#666;font-size:12px">कोई कर्मचारी रिकॉर्ड नहीं है।</div>';
+    return;
+  }
+
+  emps.forEach(function(e) {
+    var rawName = e.name || 'Staff';
+    var maskedName = rawName.length > 3 ? rawName.slice(0, 2) + '***' + rawName.slice(-2) : rawName;
+
+    var rawPhone = e.phone || '0000000000';
+    var maskedPhone = rawPhone.length === 10 ? rawPhone.slice(0, 2) + '******' + rawPhone.slice(-2) : rawPhone;
+
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">' + maskedName + ' <span style="font-size:11px;color:var(--cyan)">(' + (e.role || e.designation || 'Staff') + ')</span></div>' +
+        '<span class="item-tag" style="background:#1e293b;color:#fff">' + (e.code || e.id || 'EMP') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#aaa">📞 ' + maskedPhone + ' | Joining: ' + (e.joinDate || e.joiningDate || 'N/A') + ' | Branch: ' + (e.branch || 'Main') + '</div>';
+    container.appendChild(card);
+  });
+}
+
+function copyStaffJoiningLink() {
+  var link = window.location.origin + window.location.pathname.replace(/[^\\/]*$/, "staff-join.html");
+  navigator.clipboard.writeText(link).then(function() {
+    alert("✅ Staff Joining Link copied to clipboard!\n" + link);
+  }).catch(function() {
+    prompt("Copy joining link manually:", link);
+  });
+}
+
+// 14. MASTER UNIVERSAL 1-SECOND SEARCH
+function executeMasterSearch() {
+  var q = (document.getElementById('masterSearchInput').value || '').trim().toLowerCase();
+  var container = document.getElementById('masterSearchResults');
+  container.innerHTML = '';
+
+  if (!q) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:20px">ऊपर नाम या 10 अंकों का मोबाइल नंबर डालें...</div>';
+    return;
+  }
+
+  var members = getMembers();
+  var emps = getEmployees();
+
+  var matchedMembers = members.filter(function(m) {
+    return (m.name || '').toLowerCase().includes(q) || (m.phone || '').includes(q);
+  });
+
+  var matchedEmps = emps.filter(function(e) {
+    return (e.name || '').toLowerCase().includes(q) || (e.phone || '').includes(q) || (e.role || e.designation || '').toLowerCase().includes(q);
+  });
+
+  if (matchedMembers.length === 0 && matchedEmps.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--red);padding:20px">❌ कोई रिकॉर्ड नहीं मिला!</div>';
+    return;
+  }
+
+  matchedMembers.forEach(function(m) {
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.style.borderColor = 'var(--gold)';
+    var isPaid = (m.fees === 'Paid' || m.status === 'Paid' || m.status === 'Full Paid' || m.manualStatus === 'Paid');
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">🏋️ [Member] ' + m.name + '</div>' +
+        '<span class="item-tag ' + (isPaid ? 'tag-paid' : 'tag-due') + '">' + (isPaid ? 'Paid' : 'Unpaid') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#ddd">📞 ' + m.phone + ' | Joining: ' + (m.joinDate || 'N/A') + ' | Plan: ₹' + (m.totalFee || m.amount || 500) + '</div>' +
+      '<div style="font-size:11.5px;color:#aaa">Batch: ' + (m.batch || m.slot || 'Regular') + ' | Address: ' + (m.village || m.address || '-') + '</div>';
+    container.appendChild(card);
+  });
+
+  matchedEmps.forEach(function(e) {
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    card.style.borderColor = 'var(--cyan)';
+    card.innerHTML =
+      '<div class="item-top">' +
+        '<div class="item-name">🧑‍💼 [Staff / Employee] ' + e.name + '</div>' +
+        '<span class="item-tag" style="background:#1e293b;color:var(--cyan)">' + (e.role || e.designation || 'Staff') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#ddd">Code: ' + (e.code || e.id || '-') + ' | 📞 ' + e.phone + ' | Joining: ' + (e.joinDate || e.joiningDate || 'N/A') + '</div>' +
+      '<div style="font-size:11.5px;color:#aaa">Salary: ₹' + (e.salary || e.monthlySalary || 0) + '/mo | Branch: ' + (e.branch || 'Main Branch') + '</div>';
+    container.appendChild(card);
+  });
+}
+
+// INJECT UNIVERSAL OLD DATA UPLOADER INTO PORTALS & MAIN PAGE
+function injectUniversalUploaders() {
+  var snippet = `
+  <div style="background:#101626;border:1.5px dashed #00d2ff;border-radius:14px;padding:14px;color:#fff;margin-top:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="color:#00d2ff;font-size:13px;">📤 पुराना डेटा अपलोड करें (Upload Old Records)</b>
+      <span style="font-size:10px;background:#003344;color:#00d2ff;padding:2px 8px;border-radius:6px;font-weight:700;">Excel / CSV / JSON</span>
+    </div>
+    <p style="font-size:11px;color:#8c9bb5;margin:0 0 10px;line-height:1.4;">
+      पुराने सदस्यों या कर्मचारियों की एक्सेल, CSV या JSON फाइल चुनकर सीधे सॉफ्टवेयर में अपलोड करें।
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="file" class="dynamicOldDataInput" accept=".csv, .xlsx, .xls, .json" style="display:none" onchange="processDynamicDataUpload(this)">
+      <button type="button" onclick="this.previousElementSibling.click()" style="flex:1;min-width:140px;background:#00d2ff;color:#000;border:none;padding:10px;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;">
+        📁 फाइल चुनें व अपलोड करें
+      </button>
+      <button type="button" onclick="downloadSampleCSV()" style="background:#1b2540;color:#ffb800;border:1px solid #ffb800;padding:10px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">
+        📥 Sample CSV
+      </button>
+    </div>
+    <div class="dynamicUploadMsg" style="font-size:11.5px;color:#00e676;margin-top:8px;font-weight:bold;display:none;"></div>
+  </div>`;
+
+  var mainBox = document.getElementById("mainOldDataUploadBox");
+  if (mainBox) mainBox.innerHTML = snippet;
+
+  document.querySelectorAll(".portal-upload-container").forEach(function(box) {
+    box.innerHTML = snippet;
+  });
+}
+
+function processDynamicDataUpload(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var parent = input.closest("div");
+  var status = parent.querySelector(".dynamicUploadMsg");
+  status.style.display = "block";
+  status.style.color = "#ffb800";
+  status.textContent = "⏳ फाइल प्रोसेस हो रही है...";
+
+  var ext = file.name.split('.').pop().toLowerCase();
+  var reader = new FileReader();
+
+  if (ext === "json") {
+    reader.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        if (!Array.isArray(data)) data = [data];
+        saveImportedRecords(data);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + data.length + " पुराने रिकॉर्ड्स सफलतापूर्वक जुड़ गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ अमान्य JSON फाइल!";
+      }
+    };
+    reader.readAsText(file);
+  } else if (ext === "csv" || ext === "txt") {
+    reader.onload = function(e) {
+      try {
+        var lines = e.target.result.split(/\\r?\\n/).filter(function(l){ return l.trim(); });
+        if (lines.length < 2) {
+          status.style.color = "#ff5252";
+          status.textContent = "❌ फाइल खाली है!";
+          return;
+        }
+        var headers = lines[0].split(',').map(function(h){ return h.replace(/["']/g, '').trim().toLowerCase(); });
+        var records = [];
+        for (var i = 1; i < lines.length; i++) {
+          var vals = lines[i].split(',').map(function(v){ return v.replace(/["']/g, '').trim(); });
+          var obj = { id: Date.now() + i };
+          headers.forEach(function(h, idx) {
+            var val = vals[idx] || "";
+            if (h.includes("name") || h.includes("नाम")) obj.name = val;
+            else if (h.includes("phone") || h.includes("mobile") || h.includes("फोन")) obj.phone = val;
+            else if (h.includes("fee") || h.includes("amount") || h.includes("रकम")) obj.totalFee = Number(val) || 500;
+            else if (h.includes("date") || h.includes("join") || h.includes("तारीख")) obj.joinDate = val;
+            else if (h.includes("father") || h.includes("parent") || h.includes("पिता")) obj.parentName = val;
+            else if (h.includes("role") || h.includes("designation") || h.includes("पद")) obj.role = val;
+            else if (h.includes("salary") || h.includes("वेतन")) obj.salary = Number(val) || 0;
+            else if (h.includes("status") || h.includes("स्थिति")) obj.status = val;
+            else obj[h] = val;
+          });
+          if (obj.name || obj.phone) {
+            if (!obj.status) obj.status = "Paid";
+            records.push(obj);
+          }
+        }
+        saveImportedRecords(records);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + records.length + " पुराने रिकॉर्ड्स जुड़ गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ CSV प्रोसेस त्रुटि: " + err.message;
+      }
+    };
+    reader.readAsText(file);
+  } else if (ext === "xlsx" || ext === "xls") {
+    reader.onload = function(e) {
+      try {
+        var data = new Uint8Array(e.target.result);
+        var workbook = XLSX.read(data, {type: 'array'});
+        var sheetName = workbook.SheetNames[0];
+        var sheet = workbook.Sheets[sheetName];
+        var json = XLSX.utils.sheet_to_json(sheet);
+        saveImportedRecords(json);
+        status.style.color = "#00e676";
+        status.textContent = "✅ " + json.length + " रिकॉर्ड्स एक्सेल से जुड़ गए!";
+      } catch(err) {
+        status.style.color = "#ff5252";
+        status.textContent = "❌ एक्सेल प्रोसेस त्रुटि!";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function saveImportedRecords(records) {
+  var activePortal = document.querySelector(".portal-view.active");
+  var isStaff = activePortal && (activePortal.id === "portStaffAttend" || activePortal.id === "portSalary" || activePortal.id === "portEmployeeList");
+
+  if (isStaff) {
+    var emps = getEmployees();
+    var pMap = {};
+    emps.forEach(function(x){ if(x.phone) pMap[String(x.phone).slice(-10)] = true; });
+    records.forEach(function(r) {
+      var p = String(r.phone || "").replace(/\\D/g, "").slice(-10);
+      if (!p || !pMap[p]) {
+        if (!r.id) r.id = Date.now() + Math.floor(Math.random()*1000);
+        if (!r.role) r.role = r.designation || "Staff";
+        emps.push(r);
+        if (p) pMap[p] = true;
+      }
+    });
+    setEmployees(emps);
+    renderEmployeeAttendance();
+  } else {
+    var members = getMembers();
+    var pMap = {};
+    members.forEach(function(x){ if(x.phone) pMap[String(x.phone).slice(-10)] = true; });
+    records.forEach(function(r) {
+      var p = String(r.phone || "").replace(/\\D/g, "").slice(-10);
+      if (!p || !pMap[p]) {
+        if (!r.id) r.id = Date.now() + Math.floor(Math.random()*1000);
+        if (!r.fees) r.fees = r.status || "Paid";
+        members.push(r);
+        if (p) pMap[p] = true;
+      }
+    });
+    setMembers(members);
+    renderMemberAttendance();
+    renderFeesPending();
+  }
+  renderLiveDashboard();
+}
+
+function downloadSampleCSV() {
+  var sample = "Name,Phone,PlanFee,PaidFee,JoiningDate,ParentName,Address,Batch\\nRohit Singh,9876543210,500,500,2026-10-01,Suresh Singh,Local,Morning\\nAmit Sharma,9876543211,500,500,2026-10-05,Ramesh Sharma,Local,Evening";
+  var blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Sample_Import_Data.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  renderGymBranding();
+  injectUniversalUploaders();
+});
+</script>
+</body>
+</html>
