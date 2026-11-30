@@ -1,0 +1,50 @@
+<!-- 
+====================================================================================
+5 Brother's Fitness Club - Universal Attendance Fees Sync Patch
+इस कोड को attendance.html के अंदर </script> से ठीक पहले लगा दें या attendance.js में जोड़ें।
+====================================================================================
+-->
+<script>
+(function() {
+  function fixAttendanceFeeStatus() {
+    try {
+      var overrideMap = JSON.parse(localStorage.getItem("5BFC_ATTENDANCE_FEE_OVERRIDE") || "{}");
+      var members = JSON.parse(localStorage.getItem("5BFC_MEMBERS") || "[]");
+      
+      // Update each member according to override map
+      var changed = false;
+      members.forEach(function(m) {
+        var phone = (m.phone || "").replace(/\D/g, "");
+        var name = (m.name || "").trim().toLowerCase();
+        
+        var forceStatus = overrideMap[phone] || overrideMap[name];
+        if (forceStatus) {
+          if (forceStatus === "Paid" && (m.fees !== "Paid" || m.status !== "Paid" || m.feeStatus !== "Paid")) {
+            m.fees = "Paid";
+            m.status = "Paid";
+            m.feeStatus = "Paid";
+            m.feesStatus = "Paid";
+            m.isDue = false;
+            m.admissionPending = false;
+            changed = true;
+          } else if (forceStatus === "Unpaid" && (m.fees === "Paid" || m.status === "Paid")) {
+            m.fees = "Unpaid";
+            m.status = "Unpaid";
+            m.feeStatus = "Unpaid";
+            m.feesStatus = "Unpaid";
+            m.isDue = true;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        localStorage.setItem("5BFC_MEMBERS", JSON.stringify(members));
+      }
+    } catch(e) {}
+  }
+
+  // Run immediately and every 2 seconds
+  fixAttendanceFeeStatus();
+  setInterval(fixAttendanceFeeStatus, 2000);
+})();
+</script>
