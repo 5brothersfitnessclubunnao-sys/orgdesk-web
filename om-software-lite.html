@@ -692,30 +692,30 @@ function editGymSettings() {
 
 // STORAGE DATA HELPERS
 function getMembers() {
-  return JSON.parse(localStorage.getItem("5BFC_MEMBERS") || localStorage.getItem("bbf_master_records_v4") || "[]");
+  return JSON.parse(localStorage.getItem("OM_MEMBERS") || localStorage.getItem("bbf_master_records_v4") || "[]");
 }
 function setMembers(arr) {
-  localStorage.setItem("5BFC_MEMBERS", JSON.stringify(arr));
+  localStorage.setItem("OM_MEMBERS", JSON.stringify(arr));
   localStorage.setItem("bbf_master_records_v4", JSON.stringify(arr));
 }
 
 function getEmployees() {
-  return JSON.parse(localStorage.getItem("bfc_staff_list") || localStorage.getItem("5BFC_EMPLOYEES") || "[]");
+  return JSON.parse(localStorage.getItem("bfc_staff_list") || localStorage.getItem("OM_EMPLOYEES") || "[]");
 }
 function setEmployees(arr) {
   localStorage.setItem("bfc_staff_list", JSON.stringify(arr));
-  localStorage.setItem("5BFC_EMPLOYEES", JSON.stringify(arr));
+  localStorage.setItem("OM_EMPLOYEES", JSON.stringify(arr));
 }
 
 function getEnquiries() {
-  return JSON.parse(localStorage.getItem("5BFC_ENQUIRIES") || "[]");
+  return JSON.parse(localStorage.getItem("OM_ENQUIRIES") || "[]");
 }
 function setEnquiries(arr) {
-  localStorage.setItem("5BFC_ENQUIRIES", JSON.stringify(arr));
+  localStorage.setItem("OM_ENQUIRIES", JSON.stringify(arr));
 }
 
 function getCollections() {
-  return JSON.parse(localStorage.getItem("5BFC_COLLECTIONS") || localStorage.getItem("5bfc_payments") || "[]");
+  return JSON.parse(localStorage.getItem("OM_COLLECTIONS") || localStorage.getItem("om_payments") || "[]");
 }
 
 // OPEN STANDALONE FULL RICH PORTALS (ADMISSION.HTML, PAY.HTML, STAFF-JOIN.HTML, COLLECTION.HTML)
