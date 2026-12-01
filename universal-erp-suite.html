@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Universal ERP — Gym &amp; Car Dealership Suite</title>
+<title>Universal ERP — Multi-Tenant Dealership &amp; Gym Suite</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -22,8 +22,9 @@
   --muted: #8fa0bf;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px 12px 80px; max-width: 960px; margin: 0 auto; line-height: 1.45; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px 12px 90px; max-width: 1020px; margin: 0 auto; line-height: 1.45; }
 
+/* TOP HEADER */
 .top-bar {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   background: linear-gradient(145deg, #162244, #090e1c); border: 1.5px solid var(--cyan);
@@ -37,8 +38,9 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14
   padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800;
 }
 
+/* BUTTONS */
 .btn {
-  border: 0; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; font-weight: 800;
+  border: 0; border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 800;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .btn-cyan { background: var(--cyan); color: #000; }
@@ -46,7 +48,9 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14
 .btn-green { background: var(--green); color: #000; }
 .btn-red { background: var(--red); color: #fff; }
 .btn-outline { background: #121b33; border: 1px solid var(--border); color: var(--text); }
+.btn-mini { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
 
+/* PANELS & LAYOUT */
 .panel {
   background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
   padding: 16px; margin-bottom: 16px;
@@ -56,20 +60,24 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14
   padding-bottom: 6px; border-bottom: 1px solid #1d294a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
 }
 
-.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
-.role-card {
-  background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
-  padding: 16px; cursor: pointer; transition: 0.15s;
+/* NAVIGATION TABS */
+.nav-tab-bar {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
 }
-.role-card:hover, .role-card.selected { border-color: var(--cyan); background: #182546; }
-.role-card h3 { font-size: 15px; color: var(--cyan); margin-bottom: 4px; }
-.role-card p { font-size: 11.5px; color: var(--muted); }
+.nav-tab {
+  background: #111a33; border: 1px solid var(--border); color: var(--muted); padding: 9px 14px;
+  border-radius: 10px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.nav-tab.active { background: var(--gold); color: #000; border-color: var(--gold); }
+.nav-tab.active-cyan { background: var(--cyan); color: #000; border-color: var(--cyan); }
 
+/* FORMS */
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.row-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
 
-.fg { margin-bottom: 12px; }
+.fg { margin-bottom: 11px; }
 .fg label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
 .fc {
   width: 100%; background: #070b14; border: 1px solid var(--border); color: #fff;
@@ -77,24 +85,65 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14
 }
 .fc:focus { border-color: var(--cyan); }
 
-.chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+/* CHIPS */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 .chip {
   background: #090e1c; border: 1px solid var(--border); color: #dce6ff;
-  padding: 6px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  padding: 5px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 .chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+/* KPI BOXES */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .kpi-box {
   background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
   padding: 12px; text-align: center;
 }
 .kpi-box.highlight { border-color: var(--gold); background: linear-gradient(145deg, #241c05, #10172b); }
-.kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+.kpi-box.green { border-color: var(--green); background: linear-gradient(145deg, #092613, #10172b); }
+.kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
 .kpi-val { font-size: 20px; font-weight: 900; margin: 4px 0; }
 .kpi-sub { font-size: 11px; color: #b7c6e3; }
 
-.chart-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+/* CARDS */
+.item-card {
+  background: var(--card); border: 1.2px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.45;
+}
+.item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.item-title { font-weight: 800; font-size: 13.5px; color: #fff; }
+.tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+.tag-hot { background: rgba(255, 82, 82, 0.2); color: var(--red); border: 1px solid var(--red); }
+.tag-pending { background: rgba(255, 184, 0, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+.tag-follow { background: rgba(0, 210, 255, 0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+.tag-booked { background: rgba(0, 230, 118, 0.2); color: var(--green); border: 1px solid var(--green); }
+.tag-ni { background: rgba(143, 160, 191, 0.2); color: var(--muted); border: 1px solid #475569; }
+
+/* ACTION ROW (CALL / WHATSAPP / EMAIL) */
+.action-row { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1a2542; flex-wrap: wrap; }
+.act-btn {
+  flex: 1; min-width: 75px; padding: 6px 4px; border-radius: 6px; font-size: 11px; font-weight: 800;
+  cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 4px; border: 0;
+}
+.ab-call { background: #1565c0; color: #fff; }
+.ab-wa { background: #25d366; color: #000; }
+.ab-mail { background: #475569; color: #fff; }
+.ab-update { background: var(--cyan); color: #000; }
+
+/* MODALS */
+.modal-ov {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+  z-index: 99999; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+}
+.modal-ov.open { display: flex; }
+.modal-box {
+  background: #10162a; border: 2px solid var(--cyan); border-radius: 16px;
+  width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 16px;
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #233054; padding-bottom: 8px; margin-bottom: 12px; }
+.x-btn { background: none; border: 0; color: var(--red); font-size: 22px; font-weight: 900; cursor: pointer; }
+
+/* CHART CONTAINERS */
 .chart-box {
   background: #ffffff; color: #111; border-radius: 14px; padding: 14px;
   border: 2px solid var(--border); margin-bottom: 14px;
@@ -103,14 +152,6 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14
 table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
 th, td { padding: 8px 6px; border-bottom: 1px solid #1e2a4a; text-align: left; }
 th { color: var(--gold); background: #0b1120; font-weight: 800; }
-
-.alert-loss {
-  background: rgba(255, 82, 82, 0.12); border: 1.5px solid var(--red); color: #ffb4b4;
-  border-radius: 12px; padding: 12px; font-size: 12px; margin-top: 10px;
-}
-
-.link-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; }
-.link-btn { color: var(--cyan); background: none; border: 0; text-decoration: underline; cursor: pointer; font-weight: 700; }
 
 .hidden { display: none !important; }
 
@@ -126,912 +167,1372 @@ th { color: var(--gold); background: #0b1120; font-weight: 800; }
 <div class="top-bar">
   <div>
     <div class="brand-title" id="topBrandLogo">
-      <span id="topBrandIcon">🏢</span>
-      <span>UNIVERSAL <span>ERP</span> SUITE</span>
+      <span>🚗</span>
+      <span>MAHINDRA <span>DEALERSHIP &amp; MANAGER ERP</span></span>
     </div>
-    <div class="brand-sub" id="topBrandSub">Gym &amp; Car Dealership Multi-Tenant Platform</div>
+    <div class="brand-sub">Unnao Main Hub · Safipur · Bangarmau · Purwa · Shuklaganj</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span class="badge-pill" id="activeSessionBadge">Auth / Onboarding</span>
-    <button type="button" class="btn btn-outline no-print" id="btnSwitchAuth" onclick="showAuthScreen()">🔐 Login / Signup</button>
+    <span class="badge-pill" id="activeSessionBadge">Manager Hub</span>
+    <button type="button" class="btn btn-outline no-print" onclick="showAuthScreen()">🔐 Switch Role / Login</button>
   </div>
 </div>
 
 <!-- ========================================================= -->
-<!-- AUTH & SMART ONBOARDING SCREEN                            -->
+<!-- 1. AUTH & ROLE SELECTOR SCREEN                            -->
 <!-- ========================================================= -->
-<div id="authScreen">
+<div id="authScreen" class="hidden">
   <div class="panel">
     <div class="sec-hdr">
-      <span>1. भूमिका चुनें (Choose Role)</span>
+      <span>भूमिका चुनें (Choose Role)</span>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn btn-cyan" id="modeTabLogin" onclick="setAuthTab('login')">Login</button>
         <button type="button" class="btn btn-gold" id="modeTabSignup" onclick="setAuthTab('signup')">New Sign Up</button>
       </div>
     </div>
 
-    <div class="role-grid">
-      <div class="role-card selected" id="roleCardOwner" onclick="selectRole('owner')">
-        <h3>👑 Owner (Gym / Showroom)</h3>
-        <p>नया बिज़नेस रजिस्टर करें, मेन डैशबोर्ड या ब्रांच चलाएं और कोड जनरेट करें।</p>
-      </div>
-      <div class="role-card" id="roleCardManager" onclick="selectRole('manager')">
-        <h3>👔 Manager</h3>
-        <p>Dealership License / Code डालकर शोरूम या ब्रांच ऑपरेशन्स देखें।</p>
-      </div>
-      <div class="role-card" id="roleCardStaff" onclick="selectRole('staff')">
-        <h3>🧑‍💼 Staff / Employee</h3>
-        <p>Dealership License / Code डालकर बिक्री, सर्विस, हाजिरी व एंट्री करें।</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- LOGIN FORM -->
-  <div class="panel" id="loginFormBox">
-    <div class="sec-hdr"><span id="loginBoxTitle">Login — Owner / Manager / Staff</span></div>
-
-    <div class="fg hidden" id="loginLicenseGroup">
-      <label id="loginLicenseLabel">Car Dealership / Organization License No. या Code *</label>
-      <input type="text" class="fc" id="loginLicenseCode" placeholder="उदा. MND-2026-8841 या License No.">
-    </div>
-
-    <div class="row-2">
-      <div class="fg">
-        <label>Email ID या User ID / Phone *</label>
-        <input type="text" class="fc" id="loginEmailOrId" placeholder="owner@dealership.com या 9876543210">
-      </div>
-      <div class="fg">
-        <label>Password या MPIN *</label>
-        <input type="password" class="fc" id="loginSecret" placeholder="Password या 4-अंक MPIN">
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-green" style="width:100%;padding:12px;" onclick="handleLoginSubmit()">🚀 Login करें</button>
-
-    <div class="link-row">
-      <button type="button" class="link-btn" onclick="openRecovery('forgot_pass')">Forgot Password</button>
-      <button type="button" class="link-btn" onclick="openRecovery('forgot_mpin')">Forgot MPIN</button>
-      <button type="button" class="link-btn" onclick="openRecovery('forgot_email')">Forgot Email ID</button>
-      <button type="button" class="link-btn" onclick="openRecovery('change_pass')">Change Password</button>
-    </div>
-  </div>
-
-  <!-- NEW SIGN UP FORM -->
-  <div class="panel hidden" id="signupFormBox">
-    <div class="sec-hdr"><span>New Sign Up — बिज़नेस / डीलरशिप रजिस्ट्रेशन</span></div>
-
-    <div class="fg">
-      <label>मुख्य श्रेणी चुनें (Select Primary Business Category) *</label>
-      <div class="row-2">
-        <button type="button" class="btn btn-cyan" id="btnCatGym" onclick="selectPrimaryCategory('gym')">🏋️ Gym / Fitness</button>
-        <button type="button" class="btn btn-gold" id="btnCatCar" onclick="selectPrimaryCategory('car')">🚗 Car Dealership</button>
-      </div>
-    </div>
-
-    <!-- GYM ONBOARDING -->
-    <div id="gymOnboardingBox">
-      <div class="fg">
-        <label>Gym / Fitness Category Auto-Search &amp; Select *</label>
-        <input type="text" class="fc" id="gymCatSearch" placeholder="टाइप करें: Fitness, Yoga Center, Unisex, CrossFit..." oninput="renderGymCategoryChips()">
-        <div class="chips-wrap" id="gymCatChips"></div>
-        <div style="margin-top:6px;font-size:12px;color:var(--green);font-weight:800;">
-          चयनित Gym Category: <span id="selectedGymCatText">Fitness</span>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Gym / Studio का नाम *</label>
-          <input type="text" class="fc" id="gymNameInput" placeholder="अपनी जिम का नाम लिखें">
-        </div>
-        <div class="fg">
-          <label>शहर / पता</label>
-          <input type="text" class="fc" id="gymCityInput" placeholder="शहर / क्षेत्र">
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>वर्तमान Gym Members की संख्या *</label>
-          <input type="number" class="fc" id="gymMemberCount" value="45" min="0" oninput="previewGymModeRouting()">
-        </div>
-        <div class="fg">
-          <label>कुल Staff की संख्या *</label>
-          <input type="number" class="fc" id="gymStaffCount" value="4" min="0" oninput="previewGymModeRouting()">
-        </div>
-      </div>
-
-      <div class="badge-pill" id="gymRoutingPreview" style="display:inline-block;margin-bottom:10px;">
-        Auto Routing: Members &lt; 100 और Staff &lt; 10 → Lite Mode खुलेगा
-      </div>
-    </div>
-
-    <!-- CAR DEALERSHIP ONBOARDING -->
-    <div id="carOnboardingBox" class="hidden">
-      <div class="fg">
-        <label>Car Dealership Brand Auto-Search &amp; Select *</label>
-        <input type="text" class="fc" id="carBrandSearch" placeholder="खोजें: Maruti Suzuki, Mahindra, Tata Motors, Hyundai, Toyota, MG, Jeep &amp; Citroen..." oninput="renderCarBrandChips()">
-        <div class="chips-wrap" id="carBrandChips"></div>
-        <div style="margin-top:6px;font-size:12px;color:var(--gold);font-weight:800;">
-          चयनित Car Brand: <span id="selectedCarBrandText">Mahindra</span>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Segment चुनें *</label>
-          <select class="fc" id="carSegmentSelect">
-            <option value="Personal">Personal (Scorpio, Thar, Bolero आदि)</option>
-            <option value="Commercial">Commercial (Camper, Loader आदि)</option>
-            <option value="EV">EV (Electric Vehicles)</option>
-          </select>
-        </div>
-        <div class="fg">
-          <label>Showroom / Portal Type *</label>
-          <select class="fc" id="carPortalTypeSelect">
-            <option value="Main Showroom">Main Showroom (मुख्य शोरूम पोर्टल)</option>
-            <option value="Branch">Branch (ब्रांच पोर्टल)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Dealership का नाम (Optional)</label>
-          <input type="text" class="fc" id="carDealershipName" placeholder="Dealership Name">
-        </div>
-        <div class="fg">
-          <label>Dealership कहाँ है? / शहर (Optional)</label>
-          <input type="text" class="fc" id="carLocation" placeholder="City / Location">
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Owner का नाम (Optional)</label>
-          <input type="text" class="fc" id="carOwnerName" placeholder="Owner Name">
-        </div>
-        <div class="fg">
-          <label>Email ID (Optional)</label>
-          <input type="email" class="fc" id="carEmail" placeholder="email@example.com">
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Contact Number (Optional)</label>
-          <input type="tel" class="fc" id="carPhone" placeholder="Mobile Number">
-        </div>
-        <div class="fg">
-          <label>Dealership Address (Optional)</label>
-          <input type="text" class="fc" id="carAddress" placeholder="Showroom Address">
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div class="fg">
-          <label>Workshop / Office Address (Optional)</label>
-          <input type="text" class="fc" id="carWorkshopAddr" placeholder="Office / Workshop Address">
-        </div>
-        <div class="fg">
-          <label>Udyam / GST No. (Optional)</label>
-          <input type="text" class="fc" id="carGstUdyam" placeholder="GST / Udyam Number">
-        </div>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <div class="fg">
-        <label>Password बनाएं *</label>
-        <input type="password" class="fc" id="signupPassword" placeholder="Password सेट करें">
-      </div>
-      <div class="fg">
-        <label>4-अंक MPIN बनाएं *</label>
-        <input type="password" class="fc" id="signupMpin" maxlength="4" placeholder="जैसे: 1234">
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-gold" style="width:100%;padding:12px;" onclick="handleSignupSubmit()">
-      ✅ Sign Up पूरा करें व Unique Code प्राप्त करें
-    </button>
-
-    <div id="signupCodeResult" class="hidden" style="margin-top:12px;background:#0b2416;border:1.5px solid var(--green);border-radius:12px;padding:12px;color:var(--green);font-size:12.5px;"></div>
-  </div>
-
-  <!-- RECOVERY / CHANGE PASSWORD PANEL -->
-  <div class="panel hidden" id="recoveryBox">
-    <div class="sec-hdr">
-      <span id="recoveryTitle">Account Recovery</span>
-      <button type="button" class="btn btn-outline" onclick="closeRecovery()">✕ बंद करें</button>
-    </div>
-    <div class="row-2">
-      <div class="fg">
-        <label>Registered Mobile या Email</label>
-        <input type="text" class="fc" id="recIdentifier" placeholder="मोबाइल या Email दर्ज करें">
-      </div>
-      <div class="fg" id="recNewSecretGroup">
-        <label id="recNewSecretLabel">नया Password / MPIN</label>
-        <input type="text" class="fc" id="recNewSecret" placeholder="नया मान दर्ज करें">
-      </div>
-    </div>
-    <button type="button" class="btn btn-cyan" onclick="executeRecoveryAction()">Confirm &amp; Update</button>
-    <div id="recOutputMsg" style="margin-top:8px;font-size:12px;color:var(--gold);"></div>
-  </div>
-</div>
-
-<!-- ========================================================= -->
-<!-- GYM WORKSPACE (LITE MODE VS PRO MODE AUTO-ROUTED)         -->
-<!-- ========================================================= -->
-<div id="gymWorkspace" class="hidden">
-  <div class="panel">
-    <div class="sec-hdr">
-      <span id="gymWorkspaceTitle">Gym Workspace</span>
-      <span class="badge-pill" id="gymModeBadge">Lite Mode</span>
-    </div>
-    <p id="gymWorkspaceDesc" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></p>
-
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-lbl">Active Members</div>
-        <div class="kpi-val" style="color:var(--cyan)" id="gKpiMembers">0</div>
-        <div class="kpi-sub" id="gKpiModeRule">Lite (&lt;100)</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Total Staff</div>
-        <div class="kpi-val" style="color:var(--green)" id="gKpiStaff">0</div>
-        <div class="kpi-sub">Lite (&lt;10)</div>
-      </div>
-      <div class="kpi-box highlight">
-        <div class="kpi-lbl">Monthly Collection</div>
-        <div class="kpi-val" style="color:var(--gold)">₹48,500</div>
-        <div class="kpi-sub">Cash + UPI</div>
-      </div>
-    </div>
-
-    <div id="gymProExtraSection" class="hidden" style="background:#0a1326;border:1px solid var(--cyan);border-radius:12px;padding:12px;margin-top:10px;">
-      <b style="color:var(--cyan);font-size:13px;">🚀 Pro Mode Active (Members ≥ 100 या Staff ≥ 10)</b>
-      <p style="font-size:12px;color:#c9d6f2;margin-top:4px;">
-        Multi-Batch Attendance, Automated Fee Receipts, Supplement Inventory, Staff Payroll &amp; Branch Controls सक्षम हैं।
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- ========================================================= -->
-<!-- CAR DEALERSHIP ERP DASHBOARD (MAIN SHOWROOM & BRANCH)      -->
-<!-- ========================================================= -->
-<div id="carDealershipWorkspace" class="hidden">
-  <div class="panel">
-    <div class="sec-hdr">
-      <span id="carDashTitle">🚗 Car Dealership ERP</span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-gold" id="tabPortalMain" onclick="switchDealershipPortal('Main Showroom')">🏛️ Main Showroom Portal</button>
-        <button type="button" class="btn btn-outline" id="tabPortalBranch" onclick="switchDealershipPortal('Branch')">🏢 Branch Portal</button>
-      </div>
-    </div>
-
     <div class="row-3" style="margin-bottom:12px;">
-      <div class="fg" style="margin-bottom:0;">
-        <label>From Date (जैसे 1 Jan)</label>
-        <input type="date" class="fc" id="carFromDate" value="2026-01-01" onchange="refreshDealershipAnalytics()">
+      <div class="kpi-box" id="roleCardOwner" style="cursor:pointer;" onclick="selectRole('owner')">
+        <h3 style="color:var(--gold)">👑 Dealership Owner</h3>
+        <p style="font-size:11px;color:var(--muted)">Main Showroom, Branch Licensing &amp; All Controls</p>
       </div>
-      <div class="fg" style="margin-bottom:0;">
-        <label>To Date (Current Date)</label>
-        <input type="date" class="fc" id="carToDate" value="2026-12-01" onchange="refreshDealershipAnalytics()">
+      <div class="kpi-box highlight" id="roleCardManager" style="cursor:pointer;" onclick="selectRole('manager')">
+        <h3 style="color:var(--cyan)">👔 Branch Manager</h3>
+        <p style="font-size:11px;color:var(--muted)">Live Attendance, FSE Leads, Booking &amp; Salary</p>
       </div>
-      <div class="fg" style="margin-bottom:0;">
-        <label>Segment Filter</label>
-        <select class="fc" id="carFilterSegment" onchange="refreshDealershipAnalytics()">
-          <option value="ALL">All (Personal + Commercial + EV)</option>
-          <option value="Personal">Personal Cars (Thar, Scorpio, Bolero आदि)</option>
-          <option value="Commercial">Commercial (Camper, Loader आदि)</option>
-          <option value="EV">EV Segment</option>
+      <div class="kpi-box" id="roleCardStaff" style="cursor:pointer;" onclick="selectRole('staff')">
+        <h3 style="color:var(--green)">🧑‍💼 Field Sales Executive (FSE)</h3>
+        <p style="font-size:11px;color:var(--muted)">Leads Pipeline, Targets &amp; Booking Entries</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="loginFormBox">
+    <div class="sec-hdr"><span id="loginBoxTitle">Branch Manager Login</span></div>
+    <div class="fg" id="loginLicenseGroup">
+      <label>Car Dealership License No. / Authorization Code *</label>
+      <input type="text" class="fc" id="loginLicenseCode" value="MND-UNN-2026-01" placeholder="डीलरशिप कोड दर्ज करें">
+    </div>
+    <div class="row-2">
+      <div class="fg">
+        <label>Manager / User ID *</label>
+        <input type="text" class="fc" id="loginEmailOrId" value="manager.unnao@mahindra.com" placeholder="Email / Phone">
+      </div>
+      <div class="fg">
+        <label>Password / MPIN *</label>
+        <input type="password" class="fc" id="loginSecret" value="5555" placeholder="Password या MPIN">
+      </div>
+    </div>
+    <button type="button" class="btn btn-green" style="width:100%;padding:12px;" onclick="handleLoginSubmit()">🚀 Login करें</button>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 2. MAIN MANAGER COMMAND CENTRE                            -->
+<!-- ========================================================= -->
+<div id="managerDashboard">
+  <!-- BRANCH SELECTOR & QUICK NAVIGATION TABS -->
+  <div class="panel" style="padding-bottom:10px;">
+    <div class="row-2" style="align-items:center;margin-bottom:12px;">
+      <div>
+        <label style="font-size:12px;color:var(--gold);font-weight:800;display:block;margin-bottom:4px;">📍 शाखा चुनें (Select Branch / Hub):</label>
+        <select class="fc" id="mgrBranchSelect" style="border-color:var(--gold);font-weight:800;" onchange="onBranchChange()">
+          <option value="Unnao Main Hub">🏢 Unnao (Main Showroom / Central Hub)</option>
+          <option value="Safipur Branch">🏬 Safipur Branch (सफीपुर)</option>
+          <option value="Bangarmau Branch">🏬 Bangarmau Branch (बांगरमऊ)</option>
+          <option value="Purwa Branch">🏬 Purwa Branch (पुरवा)</option>
+          <option value="Shuklaganj Branch">🏬 Shuklaganj Branch (शुक्लागंज)</option>
         </select>
       </div>
-    </div>
-
-    <!-- TOP KPIs -->
-    <div class="kpi-grid">
-      <div class="kpi-box highlight">
-        <div class="kpi-lbl">Total Cars Sold</div>
-        <div class="kpi-val" style="color:var(--gold)" id="dTotalSold">0</div>
-        <div class="kpi-sub" id="dSegSplitSub">Personal: 0 | Commercial: 0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">New Car Revenue</div>
-        <div class="kpi-val" style="color:var(--cyan)" id="dNewCarRev">₹0</div>
-        <div class="kpi-sub">Invoice Value</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Margin Money</div>
-        <div class="kpi-val" style="color:var(--green)" id="dMarginMoney">₹0</div>
-        <div class="kpi-sub">Dealer Margin</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Total Till Date Collection</div>
-        <div class="kpi-val" style="color:var(--gold)" id="dTillDateCol">₹0</div>
-        <div class="kpi-sub" id="dPortalScopeLbl">Main Showroom</div>
+      <div style="background:#090f1f;border:1px dashed var(--cyan);padding:10px 12px;border-radius:10px;font-size:12px;">
+        <span style="color:var(--cyan);font-weight:800;">👥 शाखा स्टाफ संरचना (Standard Team):</span><br>
+        <span style="color:#dbe6ff;">1 Team Leader · 4 Field Sales Exec (FSC) · 1 Reception · 1 Peon · 1 Driver = <b>8 Staff</b></span>
       </div>
     </div>
 
-    <!-- DETAILED STREAMS & EXPENSES -->
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-lbl">New Car Insurance</div>
-        <div class="kpi-val" style="color:var(--green)" id="dNewIns">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Renewal Insurance</div>
-        <div class="kpi-val" style="color:var(--cyan)" id="dRenIns">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Paid / Free Service</div>
-        <div class="kpi-val" style="color:var(--purple)" id="dServiceRev">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Accessories &amp; Parts</div>
-        <div class="kpi-val" style="color:var(--gold)" id="dAccRev">₹0</div>
-      </div>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-lbl">Light Bill (Electricity)</div>
-        <div class="kpi-val" style="color:var(--red)" id="dLightBill">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Total Staff Salary</div>
-        <div class="kpi-val" style="color:var(--red)" id="dStaffSal">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Rent + Service Exp</div>
-        <div class="kpi-val" style="color:var(--red)" id="dRentSrvExp">₹0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl">Wi-Fi, Camera &amp; Office</div>
-        <div class="kpi-val" style="color:var(--red)" id="dOfficeExp">₹0</div>
-      </div>
-    </div>
-
-    <div class="alert-loss" id="dLossLeakageBox"></div>
-  </div>
-
-  <!-- CHART STYLES & EXPORT TOOLBAR -->
-  <div class="panel no-print">
-    <div class="sec-hdr">
-      <span>📈 Chart Design &amp; Export (Google Sheets / Excel / PDF / Image)</span>
-    </div>
-    <div class="chart-toolbar">
-      <select class="fc" id="chartStyleSelect" style="max-width:240px;" onchange="renderDealershipChart()">
-        <option value="bar">Column / Bar Chart (मासिक बिक्री व रेवेन्यू)</option>
-        <option value="doughnut">Donut / Pie Chart (रेवेन्यू व सेगमेंट शेयर)</option>
-        <option value="line">Line / Trend Chart (बिक्री ट्रेंड व रेशियो)</option>
-      </select>
-      <button type="button" class="btn btn-cyan" onclick="downloadChartPng()">🖼️ Chart Image (PNG)</button>
-      <button type="button" class="btn btn-green" onclick="exportDealershipExcel()">📊 Excel (.xlsx)</button>
-      <button type="button" class="btn btn-gold" onclick="exportGoogleSheetsCsv()">📄 Google Sheets (CSV)</button>
-      <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ PDF Print</button>
-      <button type="button" class="btn btn-green" onclick="shareSummaryWhatsApp()">📲 WhatsApp Share</button>
-    </div>
-
-    <div class="chart-box">
-      <canvas id="dealershipMainChart" height="130"></canvas>
+    <!-- MODULE TABS -->
+    <div class="nav-tab-bar no-print">
+      <button type="button" class="nav-tab active" id="tabBtnAttend" onclick="switchModuleTab('attendance')">✅ 1. Live Attendance (Selfie/Late)</button>
+      <button type="button" class="nav-tab" id="tabBtnCrm" onclick="switchModuleTab('crm')">📞 2. FSC Leads &amp; Follow-Ups</button>
+      <button type="button" class="nav-tab" id="tabBtnTarget" onclick="switchModuleTab('target')">🎯 3. Sales Targets &amp; Incentive</button>
+      <button type="button" class="nav-tab" id="tabBtnBooking" onclick="switchModuleTab('booking')">🚘 4. Car Booking Register</button>
+      <button type="button" class="nav-tab" id="tabBtnSalary" onclick="switchModuleTab('salary')">💼 5. Staff Salary &amp; Pay Slip</button>
+      <button type="button" class="nav-tab" id="tabBtnBi" onclick="switchModuleTab('bi')">📈 6. Excel &amp; BI Charts Export</button>
     </div>
   </div>
 
-  <!-- STOCK AGING & CSR PERFORMANCE TABLE -->
-  <div class="panel">
+  <!-- ======================================================= -->
+  <!-- MODULE 1: LIVE STAFF ATTENDANCE (SELFIE + LATE REASON)  -->
+  <!-- ======================================================= -->
+  <div id="moduleAttendance" class="panel">
     <div class="sec-hdr">
-      <span>🚘 Stock Aging (सबसे ज़्यादा दिन से खड़ी गाड़ी) &amp; CSR Performance</span>
+      <span>✅ Live Staff Attendance — <span id="attBranchTitle">Unnao Main Hub</span></span>
+      <button type="button" class="btn btn-cyan btn-mini" onclick="openSelfiePunchModal()">📷 Mark Selfie Punch</button>
     </div>
+
+    <!-- ATTENDANCE KPIS -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl">कुल कर्मचारी (Branch Staff)</div>
+        <div class="kpi-val" style="color:#fff;" id="attTotalStaff">8</div>
+        <div class="kpi-sub">Standard Team</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-lbl">उपस्थित (Present Today)</div>
+        <div class="kpi-val" style="color:var(--green);" id="attPresentToday">7</div>
+        <div class="kpi-sub">Marked with Time/Selfie</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">अनुपस्थित (Absent)</div>
+        <div class="kpi-val" style="color:var(--red);" id="attAbsentToday">1</div>
+        <div class="kpi-sub">Unmarked</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">देर से आने वाले (Late Comers)</div>
+        <div class="kpi-val" style="color:var(--gold);" id="attLateToday">2</div>
+        <div class="kpi-sub">Reason Recorded</div>
+      </div>
+    </div>
+
+    <!-- CALENDAR / DATE FILTER -->
+    <div class="row-2" style="margin-bottom:10px;">
+      <div class="fg" style="margin-bottom:0;">
+        <label>📅 तारीख चुनें (Select Date):</label>
+        <input type="date" class="fc" id="attDateFilter" value="2026-12-01" onchange="renderAttendanceTable()">
+      </div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>🔍 कर्मचारी खोजें (Search Staff):</label>
+        <input type="text" class="fc" id="attStaffSearch" placeholder="नाम या पद लिखें..." oninput="renderAttendanceTable()">
+      </div>
+    </div>
+
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th>Model / Variant</th>
-            <th>Segment</th>
-            <th>Stock Days</th>
-            <th>Sold Units</th>
-            <th>Top / Low CSR</th>
-            <th>Margin (₹)</th>
+            <th>Employee</th>
+            <th>Designation</th>
+            <th>Time</th>
+            <th>Selfie &amp; Status</th>
+            <th>Late Reason &amp; Prior Informed?</th>
+            <th>Action</th>
           </tr>
         </thead>
-        <tbody id="carStockCsrBody"></tbody>
+        <tbody id="attTableBody"></tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODULE 2: FSC LEADS & FOLLOW-UP CRM PIPELINE            -->
+  <!-- ======================================================= -->
+  <div id="moduleCrm" class="panel hidden">
+    <div class="sec-hdr">
+      <span>📞 Leads &amp; Customer Follow-Up Pipeline</span>
+      <button type="button" class="btn btn-green btn-mini" onclick="openNewLeadModal()">➕ नई Lead / Customer जोड़ें</button>
+    </div>
+
+    <!-- CRM FILTER BAR -->
+    <div class="row-2" style="margin-bottom:12px;">
+      <div>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">👤 Field Sales Executive (FSC) फ़िल्टर:</label>
+        <select class="fc" id="crmFscFilter" onchange="renderCrmLeads()">
+          <option value="ALL">सभी FSC / Team (All 4 FSEs + TL)</option>
+          <option value="FSC-1: Amit Verma">FSC-1: Amit Verma</option>
+          <option value="FSC-2: Rohit Singh">FSC-2: Rohit Singh</option>
+          <option value="FSC-3: Vikas Yadav">FSC-3: Vikas Yadav</option>
+          <option value="FSC-4: Suresh Tiwari">FSC-4: Suresh Tiwari</option>
+          <option value="TL: Rajendra Sharma">Team Leader: Rajendra Sharma</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">🔍 ग्राहक नाम / मोबाइल खोजें:</label>
+        <input type="text" class="fc" id="crmSearchInput" placeholder="नाम या नंबर..." oninput="renderCrmLeads()">
+      </div>
+    </div>
+
+    <!-- STAGE TABS -->
+    <div class="chips-wrap" style="margin-bottom:12px;">
+      <button type="button" class="chip active" id="chipCrmPending" onclick="setCrmStageFilter('Pending Today')">🚨 Today's Pending Follow-Ups (<span id="cntPending">0</span>)</button>
+      <button type="button" class="chip" id="chipCrmHot" onclick="setCrmStageFilter('Hot Follow-Up')">🔥 Hot Follow-Up (Booking Soon) (<span id="cntHot">0</span>)</button>
+      <button type="button" class="chip" id="chipCrmFollow" onclick="setCrmStageFilter('Follow-Up')">🔄 Follow-Up In Progress (<span id="cntFollow">0</span>)</button>
+      <button type="button" class="chip" id="chipCrmBooked" onclick="setCrmStageFilter('Converted / Booked')">✅ Converted / Booked (<span id="cntBooked">0</span>)</button>
+      <button type="button" class="chip" id="chipCrmNI" onclick="setCrmStageFilter('Not Interested')">❌ Not Interested (<span id="cntNI">0</span>)</button>
+      <button type="button" class="chip" id="chipCrmAll" onclick="setCrmStageFilter('ALL')">👥 Total Customers (<span id="cntTotalCrm">0</span>)</button>
+    </div>
+
+    <div id="crmLeadsContainer"></div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODULE 3: SALES TARGETS & INCENTIVE CALCULATOR          -->
+  <!-- ======================================================= -->
+  <div id="moduleTarget" class="panel hidden">
+    <div class="sec-hdr">
+      <span>🎯 Field Sales Targets &amp; Incentive Structure — <span id="targetMonthTitle">Nov 2026</span></span>
+      <button type="button" class="btn btn-gold btn-mini" onclick="downloadTargetExcel()">📊 Export Target Matrix</button>
+    </div>
+
+    <!-- INCENTIVE RULES CARD -->
+    <div style="background:#131c36;border:1.5px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;line-height:1.5;">
+      <b style="color:var(--gold);font-size:13px;">📜 आधिकारिक इंसेंटिव नीति (Dealership Policy):</b><br>
+      • <b>अर्हता (Qualification):</b> न्यूनतम <b>60% टारगेट पूरा</b> होने के बाद ही इंसेंटिव चालू होगा।<br>
+      • <b>Car Sale Payout:</b> प्रति गाड़ी <b>₹500</b> इंसेंटिव।<br>
+      • <b>Car Accessories:</b> कुल एक्सेसरीज़ बिक्री का <b>1% इंसेंटिव</b>।<br>
+      • <b>Roadside Assistance (RSA):</b> प्रति RSA <b>₹100</b> इंसेंटिव।<br>
+      • <b>Extended Warranty (EW):</b> प्रति वारंटी <b>₹200</b> इंसेंटिव।
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>FSE Executive</th>
+            <th>Car Target (Units)</th>
+            <th>Sold</th>
+            <th>Achieved %</th>
+            <th>Accessories Sold (₹)</th>
+            <th>EW / RSA Sold</th>
+            <th>Lead Source Ratio</th>
+            <th>Total Incentive (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="targetTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODULE 4: CAR BOOKING MASTER REGISTER                   -->
+  <!-- ======================================================= -->
+  <div id="moduleBooking" class="panel hidden">
+    <div class="sec-hdr">
+      <span>🚘 Car Booking Master Register</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-cyan btn-mini" id="btnBookThisMonth" onclick="filterBookingMonth('current')">Current Month Only</button>
+        <button type="button" class="btn btn-outline btn-mini" id="btnBookAllMonths" onclick="filterBookingMonth('all')">All Months History</button>
+        <button type="button" class="btn btn-green btn-mini" onclick="openNewBookingModal()">➕ नई Booking दर्ज करें</button>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID &amp; Time</th>
+            <th>Customer &amp; Phone</th>
+            <th>Model &amp; Variant</th>
+            <th>MF Year &amp; Fuel</th>
+            <th>Booking Amt (₹)</th>
+            <th>Commit Delivery</th>
+            <th>FSC</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="bookingTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODULE 5: STAFF SALARY & PAYSLIP GENERATOR              -->
+  <!-- ======================================================= -->
+  <div id="moduleSalary" class="panel hidden">
+    <div class="sec-hdr">
+      <span>💼 Branch Staff Salary &amp; Payslip Generator</span>
+      <button type="button" class="btn btn-gold btn-mini" onclick="downloadAllSalariesExcel()">📊 All Staff Salary Excel</button>
+    </div>
+
+    <div class="row-2" style="margin-bottom:12px;">
+      <div>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">🔍 कर्मचारी नाम या ID से ऑटो-सर्च करें:</label>
+        <input type="text" class="fc" id="salSearchInput" placeholder="उदा. Amit या EMP-01..." oninput="renderSalaryTable()">
+      </div>
+      <div>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">सैलरी महीना (Cycle 1 to 30):</label>
+        <input type="month" class="fc" id="salMonthInput" value="2026-11" onchange="renderSalaryTable()">
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl">शाखा कुल स्टाफ</div>
+        <div class="kpi-val" style="color:#fff;" id="salStaffCount">8</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">कुल मूल वेतन (Basic Total)</div>
+        <div class="kpi-val" style="color:var(--cyan);" id="salBasicTotal">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">इंसेंटिव पेयबल (Incentive)</div>
+        <div class="kpi-val" style="color:var(--green);" id="salIncentiveTotal">₹0</div>
+      </div>
+      <div class="kpi-box highlight">
+        <div class="kpi-lbl">कुल नेट वेतन (Net Outflow)</div>
+        <div class="kpi-val" style="color:var(--gold);" id="salNetTotal">₹0</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Emp ID &amp; Name</th>
+            <th>Role</th>
+            <th>Present / Total</th>
+            <th>Basic Salary</th>
+            <th>Incentive Earned</th>
+            <th>Advance Deduct</th>
+            <th>Net Payable</th>
+            <th>Payslip</th>
+          </tr>
+        </thead>
+        <tbody id="salaryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODULE 6: EXCEL & BI CHARTS EXPORT                      -->
+  <!-- ======================================================= -->
+  <div id="moduleBi" class="panel hidden no-print">
+    <div class="sec-hdr">
+      <span>📈 Executive BI Charts (Column, Donut, Combo &amp; Trends)</span>
+    </div>
+
+    <div class="row-2" style="margin-bottom:12px;">
+      <div class="fg" style="margin-bottom:0;">
+        <label>Chart Type (Reference Styles):</label>
+        <select class="fc" id="biChartSelect" onchange="renderBiChart()">
+          <option value="column">1. Column Chart (Sales Targets vs Achieved by FSE)</option>
+          <option value="donut">2. Donut Chart (Revenue Share by Salesperson)</option>
+          <option value="bar">3. Bar Chart (Branch Comparison — Unnao, Safipur, etc.)</option>
+          <option value="combo">4. Combo Trend Chart (Sales Volume + Margin Ratio)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;align-items:flex-end;">
+        <button type="button" class="btn btn-cyan btn-mini" onclick="downloadBiChartPng()">🖼️ Chart Image (PNG)</button>
+        <button type="button" class="btn btn-green btn-mini" onclick="exportFullErpExcel()">📊 Full ERP (.xlsx)</button>
+        <button type="button" class="btn btn-gold btn-mini" onclick="exportGoogleSheetsCsv()">📄 Google Sheets (CSV)</button>
+        <button type="button" class="btn btn-outline btn-mini" onclick="window.print()">🖨️ PDF Print</button>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="biCanvas" height="135"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 1: SELFIE PUNCH & LATE COMING CONFIRMATION          -->
+<!-- ========================================================= -->
+<div class="modal-ov" id="modSelfiePunch">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">📷 Live Staff Selfie Punch &amp; Attendance</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modSelfiePunch')">&times;</button>
+    </div>
+
+    <form onsubmit="handleAttendanceSubmit(event)">
+      <div class="fg">
+        <label>कर्मचारी चुनें (Select Staff) *</label>
+        <select class="fc" id="pncStaffSelect" onchange="onPunchStaffChange()" required></select>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>तारीख (Date)</label>
+          <input type="text" class="fc" id="pncDateDisplay" readonly>
+        </div>
+        <div class="fg">
+          <label>वर्तमान समय (Punch Time)</label>
+          <input type="text" class="fc" id="pncTimeDisplay" readonly style="color:var(--cyan);font-weight:900;">
+        </div>
+      </div>
+
+      <!-- CAMERA PREVIEW SIMULATION -->
+      <div style="background:#070b14;border:1.5px dashed var(--cyan);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;">
+        <div style="font-size:36px;margin-bottom:6px;">🤳</div>
+        <b style="color:var(--cyan);font-size:12px;">Selfie Photo Verified</b>
+        <p style="font-size:11px;color:#8fa0bf;">Location: GPS Verified at Dealership Premises</p>
+      </div>
+
+      <!-- LATE COMING RULES & BILINGUAL QUESTION -->
+      <div id="pncLateBlock" style="background:#261208;border:1.5px solid #ff9900;border-radius:12px;padding:12px;margin-bottom:12px;">
+        <b style="color:#ffcc00;font-size:12px;">⚠️ आप निर्धारित समय (10:00 AM) से लेट हैं!</b>
+        <div class="fg" style="margin-top:8px;">
+          <label style="color:#ffd280;">Reason for Late Attendance (कारण लिखना अनिवार्य है) *</label>
+          <input type="text" class="fc" id="pncLateReason" placeholder="उदा. गाड़ी पंचर / ट्रैफिक / पारिवारिक कार्य" required>
+        </div>
+        <div class="fg" style="margin-bottom:0;">
+          <label style="color:#ffd280;">Are you informed about your late coming? / क्या आपने देर से आने की पूर्व सूचना दी थी? *</label>
+          <select class="fc" id="pncLateInformed" required>
+            <option value="Yes (हाँ, सूचना दी थी)">Yes (हाँ, पूर्व सूचना दी थी)</option>
+            <option value="No (नहीं, सूचना नहीं दी)">No (नहीं, पूर्व सूचना नहीं दी)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-green" style="width:100%;padding:12px;">✅ उपस्थिति दर्ज करें (Telegram Alert Sent)</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 2: UPDATE CRM LEAD / RECORD NEXT CALL               -->
+<!-- ========================================================= -->
+<div class="modal-ov" id="modCrmUpdate">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--gold)">📝 Lead Follow-Up Update</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modCrmUpdate')">&times;</button>
+    </div>
+
+    <form onsubmit="handleCrmUpdateSubmit(event)">
+      <input type="hidden" id="crmUpLeadId">
+      <div class="fg">
+        <label>Customer Name</label>
+        <input type="text" class="fc" id="crmUpName" readonly>
+      </div>
+
+      <div class="fg">
+        <label>नया Follow-Up Status चुनें *</label>
+        <select class="fc" id="crmUpStatus" onchange="onCrmStatusChange()" required>
+          <option value="Pending Today">🚨 Pending Follow-Up (आज बात करनी है)</option>
+          <option value="Hot Follow-Up">🔥 Hot Follow-Up (डीलिंग फाइनल / इसी माह बुकिंग)</option>
+          <option value="Follow-Up">🔄 Regular Follow-Up (बातचीत जारी है)</option>
+          <option value="Converted / Booked">✅ Converted / Deal Booked</option>
+          <option value="Not Interested">❌ Not Interested (गाड़ी नहीं लेनी)</option>
+        </select>
+      </div>
+
+      <!-- NOT INTERESTED REASONS -->
+      <div class="fg hidden" id="crmUpNiReasonBlock">
+        <label style="color:var(--red);">Not Interested का मुख्य कारण चुनें *</label>
+        <select class="fc" id="crmUpNiReason">
+          <option value="Price High / Budget Issue">Price High / Budget Issue (गाड़ी बजट से बाहर है)</option>
+          <option value="Purchased Competitor Car">Purchased Other Company Car (दूसरी कंपनी की कार खरीद ली)</option>
+          <option value="Finance / Loan Rejected">Finance / CIBIL Loan Issue</option>
+          <option value="Dropped Buying Plan">Dropped Buying Plan (फिलहाल विचार टाल दिया)</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Next Call / Visit Date *</label>
+          <input type="date" class="fc" id="crmUpNextDate" required>
+        </div>
+        <div class="fg">
+          <label>Customer Intent / Stage</label>
+          <select class="fc" id="crmUpIntent">
+            <option value="Test Drive / Demo Wanted">Test Drive / Demo Wanted</option>
+            <option value="Showroom Visit Planned">Showroom Visit Planned</option>
+            <option value="Quotation & Exchange Discussed">Quotation &amp; Exchange Discussed</option>
+            <option value="Awaiting Family Approval">Awaiting Family Approval</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>बातचीत नोट (Conversation Remark) *</label>
+        <input type="text" class="fc" id="crmUpRemark" placeholder="उदा. स्कॉर्पियो Z8 डीजल ब्लैक का कोटेशन दिया, कल टेस्ट ड्राइव तय है" required>
+      </div>
+
+      <button type="submit" class="btn btn-gold" style="width:100%;padding:11px;">💾 Follow-Up सुरक्षित करें (Auto Move)</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 3: NEW CAR BOOKING MODAL                            -->
+<!-- ========================================================= -->
+<div class="modal-ov" id="modNewBooking">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">🚘 New Car Booking Entry</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modNewBooking')">&times;</button>
+    </div>
+
+    <form onsubmit="handleNewBookingSubmit(event)">
+      <div class="row-2">
+        <div class="fg">
+          <label>Customer Full Name *</label>
+          <input type="text" class="fc" id="nbName" required placeholder="ग्राहक का नाम">
+        </div>
+        <div class="fg">
+          <label>Customer Mobile No. *</label>
+          <input type="tel" class="fc" id="nbPhone" maxlength="10" required placeholder="10 अंक मोबाइल">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Model &amp; Variant *</label>
+          <select class="fc" id="nbModel" required>
+            <option value="Scorpio-N Z8 Diesel 4WD">Scorpio-N Z8 Diesel 4WD</option>
+            <option value="Scorpio Classic S11">Scorpio Classic S11</option>
+            <option value="Thar Roxx AX7L Diesel AT">Thar Roxx AX7L Diesel AT</option>
+            <option value="Thar 4x4 Hard Top Diesel">Thar 4x4 Hard Top Diesel</option>
+            <option value="XUV700 AX7 Luxury Diesel">XUV700 AX7 Luxury Diesel</option>
+            <option value="Bolero Neo N10">Bolero Neo N10</option>
+            <option value="Bolero Camper 4WD (Commercial)">Bolero Camper 4WD (Commercial)</option>
+            <option value="Bolero Maxi Truck Plus (Commercial)">Bolero Maxi Truck Plus (Commercial)</option>
+            <option value="XUV400 EL Pro (EV)">XUV400 EL Pro (EV)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Fuel Type *</label>
+          <select class="fc" id="nbFuel" required>
+            <option value="Diesel">Diesel</option>
+            <option value="Petrol">Petrol</option>
+            <option value="Electric (EV)">Electric (EV)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="fg">
+          <label>MF Year</label>
+          <input type="number" class="fc" id="nbMfYear" value="2026" required>
+        </div>
+        <div class="fg">
+          <label>Booking Amt (₹) *</label>
+          <input type="number" class="fc" id="nbAmount" value="21000" required>
+        </div>
+        <div class="fg">
+          <label>Booking Date *</label>
+          <input type="date" class="fc" id="nbDate" value="2026-11-28" required>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Commit Delivery Date *</label>
+          <input type="date" class="fc" id="nbDeliveryDate" value="2026-12-15" required>
+        </div>
+        <div class="fg">
+          <label>Consultant (FSC) *</label>
+          <select class="fc" id="nbFsc" required>
+            <option value="Amit Verma">FSC-1: Amit Verma</option>
+            <option value="Rohit Singh">FSC-2: Rohit Singh</option>
+            <option value="Vikas Yadav">FSC-3: Vikas Yadav</option>
+            <option value="Suresh Tiwari">FSC-4: Suresh Tiwari</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-green" style="width:100%;padding:11px;">💾 बुक करें व रसीद बनाएं</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 4: PRINTABLE SALARY SLIP POPUP                      -->
+<!-- ========================================================= -->
+<div class="modal-ov" id="modPayslip">
+  <div class="modal-box" style="background:#fff;color:#000;">
+    <div class="modal-top no-print" style="border-bottom:1px solid #ccc;">
+      <h3 style="color:#000;">📄 Employee Salary Pay Slip</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modPayslip')">&times;</button>
+    </div>
+
+    <div id="payslipPrintArea" style="font-size:12px;line-height:1.5;padding:8px;">
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+        <h2 style="font-size:17px;margin:0;">MAHINDRA CAR DEALERSHIP</h2>
+        <div style="font-size:11px;color:#555;" id="psBranchLine">Unnao Main Hub · Salary Period: Nov 2026</div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:8px;">
+        <div><b>Employee:</b> <span id="psEmpName">--</span><br><b>ID:</b> <span id="psEmpId">--</span></div>
+        <div><b>Role:</b> <span id="psEmpRole">--</span><br><b>Days:</b> <span id="psEmpDays">--</span></div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:11.5px;">
+        <tr style="background:#eee;"><th style="color:#000;padding:6px;">Head</th><th style="color:#000;text-align:right;padding:6px;">Amount (₹)</th></tr>
+        <tr><td>Basic Salary</td><td style="text-align:right;" id="psBaseAmt">₹0</td></tr>
+        <tr><td>Performance Incentive Earned</td><td style="text-align:right;" id="psIncAmt">₹0</td></tr>
+        <tr><td>Advance / Deductions</td><td style="text-align:right;" id="psDedAmt">-₹0</td></tr>
+        <tr style="border-top:2px solid #000;font-weight:900;">
+          <td style="padding:6px 0;">Net Payable Salary</td>
+          <td style="text-align:right;padding:6px 0;font-size:14px;color:#15803d;" id="psNetAmt">₹0</td>
+        </tr>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;padding-top:10px;border-top:1px dashed #777;">
+        <div>Staff Signature</div>
+        <div style="text-align:right;">Authorized Signatory / Branch Manager</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;" class="no-print">
+      <button type="button" class="btn btn-cyan" style="flex:1;" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button type="button" class="btn btn-gold" style="flex:1;" onclick="closeModal('modPayslip')">बंद करें</button>
     </div>
   </div>
 </div>
 
 <script>
-const GYM_SUBCATEGORIES = [
-  "Fitness", "Yoga Center", "Unisex Gym", "CrossFit", "Strength Training",
-  "Cardio & Weight Loss", "Pilates Studio", "MMA & Boxing", "Zumba & Dance"
-];
-
-const CAR_BRANDS = [
-  "Mahindra", "Maruti Suzuki", "Tata Motors", "Hyundai", "Toyota",
-  "MG", "Jeep & Citroen", "Kia", "Honda", "Volkswagen", "Skoda", "Nissan", "Renault"
-];
-
-const DEALERSHIP_SAMPLE_DATA = {
-  "Main Showroom": {
-    personalSold: 1420,
-    commercialSold: 685,
-    evSold: 190,
-    newCarRev: 248500000,
-    marginMoney: 11450000,
-    newIns: 4620000,
-    renIns: 1890000,
-    serviceRev: 3450000,
-    accRev: 2780000,
-    lightBill: 285000,
-    staffSalary: 4820000,
-    rentExp: 2400000,
-    serviceExp: 910000,
-    wifiCameraExp: 165000,
-    otherOfficeExp: 340000,
-    monthlyLabels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-    monthlySales: [165, 180, 220, 195, 210, 205, 215, 230, 245, 235, 195],
-    inventoryRows: [
-      { model: "Mahindra Thar (Personal)", seg: "Personal", days: 12, sold: 340, csr: "Amit Verma (Top CSR)", margin: 2650000 },
-      { model: "Scorpio-N / Classic (Personal)", seg: "Personal", days: 9, sold: 520, csr: "Rohit Singh (Top CSR)", margin: 4120000 },
-      { model: "Bolero / Bolero Neo (Personal)", seg: "Personal", days: 18, sold: 310, csr: "Vikas Yadav", margin: 2180000 },
-      { model: "Bolero Camper / Loader (Commercial)", seg: "Commercial", days: 24, sold: 460, csr: "Suresh Tiwari", margin: 1750000 },
-      { model: "XUV400 / BE Series (EV)", seg: "EV", days: 54, sold: 190, csr: "Deepak Kumar (Low CSR)", margin: 750000 }
-    ]
+// =========================================================
+// DATA REPOSITORY: 5 BRANCHES & STANDARD STAFF TEAMS
+// =========================================================
+const DEALERSHIP_BRANCHES = {
+  "Unnao Main Hub": {
+    staff: [
+      { id: "EMP-U01", name: "Rajendra Sharma", role: "Team Leader (TL)", baseSal: 32000, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+      { id: "EMP-U02", name: "Amit Verma", role: "Field Sales Exec (FSC-1)", baseSal: 18000, days: 29, targetCars: 4, soldCars: 4, accVal: 54000, rsa: 3, ew: 2, leads: [] },
+      { id: "EMP-U03", name: "Rohit Singh", role: "Field Sales Exec (FSC-2)", baseSal: 18000, days: 30, targetCars: 4, soldCars: 3, accVal: 48000, rsa: 2, ew: 1, leads: [] },
+      { id: "EMP-U04", name: "Vikas Yadav", role: "Field Sales Exec (FSC-3)", baseSal: 18000, days: 28, targetCars: 4, soldCars: 2, accVal: 32000, rsa: 2, ew: 1, leads: [] },
+      { id: "EMP-U05", name: "Suresh Tiwari", role: "Field Sales Exec (FSC-4)", baseSal: 18000, days: 30, targetCars: 4, soldCars: 5, accVal: 62000, rsa: 4, ew: 3, leads: [] },
+      { id: "EMP-U06", name: "Neha Shukla", role: "Receptionist", baseSal: 14000, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+      { id: "EMP-U07", name: "Ramesh Chamar", role: "Peon / Office Boy", baseSal: 10000, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+      { id: "EMP-U08", name: "Kallu Driver", role: "Driver / Logistics", baseSal: 13000, days: 29, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] }
+    ],
+    bookings: [
+      { id: "BK-2611-01", time: "2026-11-28 11:30 AM", month: "2026-11", name: "Anurag Tripathi", phone: "9876543210", model: "Scorpio-N Z8 Diesel 4WD", mf: 2026, fuel: "Diesel", amt: 21000, delDate: "2026-12-10", fsc: "Amit Verma", status: "Allotted" },
+      { id: "BK-2611-02", time: "2026-11-29 02:15 PM", month: "2026-11", name: "Sunil Rajput", phone: "9450012345", model: "Thar Roxx AX7L Diesel AT", mf: 2026, fuel: "Diesel", amt: 51000, delDate: "2026-12-20", fsc: "Suresh Tiwari", status: "Transit" },
+      { id: "BK-2611-03", time: "2026-11-30 04:00 PM", month: "2026-11", name: "Pankaj Awasthi", phone: "9123456789", model: "Bolero Camper 4WD (Commercial)", mf: 2026, fuel: "Diesel", amt: 25000, delDate: "2026-12-05", fsc: "Amit Verma", status: "Ready Delivery" },
+      { id: "BK-2610-09", time: "2026-10-15 10:45 AM", month: "2026-10", name: "Deepak Chauhan", phone: "7037945582", model: "Scorpio Classic S11", mf: 2026, fuel: "Diesel", amt: 21000, delDate: "2026-11-02", fsc: "Rohit Singh", status: "Delivered" }
+    ],
+    leads: [
+      { id: "LD-01", name: "Kuldeep Shukla", phone: "9839011122", model: "Scorpio-N", fsc: "FSC-1: Amit Verma", stage: "Pending Today", intent: "Demo Wanted", nextDate: "2026-12-01", remark: "आज 11 बजे कॉल करके टेस्ट ड्राइव का समय तय करना है", lastCallAudio: "Audio Note Recorded (1m 12s)" },
+      { id: "LD-02", name: "Satyam Singh", phone: "9451234455", model: "Thar Roxx", fsc: "FSC-2: Rohit Singh", stage: "Pending Today", intent: "Quotation & Exchange", nextDate: "2026-12-01", remark: "पुरानी स्विफ्ट के एक्सचेंज वैल्यूएशन का ऑफर भेजना है", lastCallAudio: "Audio Note (45s)" },
+      { id: "LD-03", name: "Rakesh Katiyar", phone: "9198776655", model: "Bolero Neo", fsc: "FSC-4: Suresh Tiwari", stage: "Hot Follow-Up", intent: "Showroom Visit Planned", nextDate: "2026-12-02", remark: "डील फाइनल है, शनिवार को 21,000 चेक लेकर बुकिंग करने आ रहे हैं", lastCallAudio: "Audio Note (2m 05s)" },
+      { id: "LD-04", name: "Mahesh Pal", phone: "8400112233", model: "Bolero Camper", fsc: "FSC-1: Amit Verma", stage: "Hot Follow-Up", intent: "Awaiting Loan Approval", nextDate: "2026-12-03", remark: "HDFC बैंक से 85% लोन अप्रूव हो गया है, परसों डाउनपेमेंट", lastCallAudio: "Audio Note (1m 30s)" },
+      { id: "LD-05", name: "Dinesh Mishra", phone: "7905112233", model: "XUV700", fsc: "FSC-3: Vikas Yadav", stage: "Follow-Up", intent: "Awaiting Family Approval", nextDate: "2026-12-05", remark: "परिवार में रंग और 7-सीटर वेरिएंट पर चर्चा चल रही है", lastCallAudio: "" },
+      { id: "LD-06", name: "Praveen Lodhi", phone: "7007123123", model: "Thar 4x4", fsc: "FSC-2: Rohit Singh", stage: "Not Interested", intent: "Price High / Budget Issue", nextDate: "2026-12-10", remark: "बजट ₹12 लाख का था, बोले बाद में देखेंगे या पुरानी लेंगे", lastCallAudio: "" }
+    ],
+    attendanceToday: {
+      "EMP-U01": { time: "09:48 AM", status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Verified" },
+      "EMP-U02": { time: "10:14 AM", status: "Present", isLate: true, reason: "गाड़ी पंचर हो गई थी", informed: "Yes (हाँ, पूर्व सूचना दी थी)", selfie: "Verified" },
+      "EMP-U03": { time: "09:55 AM", status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Verified" },
+      "EMP-U04": { time: "10:25 AM", status: "Present", isLate: true, reason: "सफीपुर रोड पर भारी जाम", informed: "No (नहीं, सूचना नहीं दी)", selfie: "Verified" },
+      "EMP-U05": { time: "09:50 AM", status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Verified" },
+      "EMP-U06": { time: "09:40 AM", status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Verified" },
+      "EMP-U07": { time: "09:30 AM", status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Verified" },
+      "EMP-U08": { time: "-", status: "Absent", isLate: false, reason: "बिना सूचना अनुपस्थित", informed: "No", selfie: "None" }
+    }
   },
-  "Branch": {
-    personalSold: 410,
-    commercialSold: 230,
-    evSold: 45,
-    newCarRev: 71200000,
-    marginMoney: 3240000,
-    newIns: 1290000,
-    renIns: 540000,
-    serviceRev: 980000,
-    accRev: 760000,
-    lightBill: 92000,
-    staffSalary: 1450000,
-    rentExp: 660000,
-    serviceExp: 280000,
-    wifiCameraExp: 54000,
-    otherOfficeExp: 98000,
-    monthlyLabels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-    monthlySales: [48, 52, 64, 58, 60, 62, 65, 68, 72, 66, 42],
-    inventoryRows: [
-      { model: "Scorpio Classic (Personal)", seg: "Personal", days: 14, sold: 195, csr: "Ankit Mishra (Top CSR)", margin: 1320000 },
-      { model: "Bolero Camper (Commercial)", seg: "Commercial", days: 29, sold: 165, csr: "Pradeep Pal", margin: 880000 },
-      { model: "Thar (Personal)", seg: "Personal", days: 19, sold: 120, csr: "Nitin Dubey", margin: 740000 },
-      { model: "EV Stock (Branch Yard)", seg: "EV", days: 68, sold: 45, csr: "Ramesh Chauhan (Low CSR)", margin: 300000 }
-    ]
-  }
+  "Safipur Branch": { staff: [], bookings: [], leads: [], attendanceToday: {} },
+  "Bangarmau Branch": { staff: [], bookings: [], leads: [], attendanceToday: {} },
+  "Purwa Branch": { staff: [], bookings: [], leads: [], attendanceToday: {} },
+  "Shuklaganj Branch": { staff: [], bookings: [], leads: [], attendanceToday: {} }
 };
 
-let currentRole = "owner";
-let currentPrimaryCat = "gym";
-let selectedGymCat = "Fitness";
-let selectedCarBrand = "Mahindra";
-let activeDealershipPortal = "Main Showroom";
-let recoveryType = "forgot_pass";
-let chartInstance = null;
-
-function setAuthTab(tab) {
-  var isLogin = tab === "login";
-  document.getElementById("loginFormBox").classList.toggle("hidden", !isLogin);
-  document.getElementById("signupFormBox").classList.toggle("hidden", isLogin);
-  document.getElementById("modeTabLogin").classList.toggle("btn-cyan", isLogin);
-  document.getElementById("modeTabLogin").classList.toggle("btn-outline", !isLogin);
-  document.getElementById("modeTabSignup").classList.toggle("btn-gold", !isLogin);
-  document.getElementById("modeTabSignup").classList.toggle("btn-outline", isLogin);
-}
-
-function selectRole(role) {
-  currentRole = role;
-  ["owner", "manager", "staff"].forEach(function(r) {
-    var el = document.getElementById("roleCard" + r.charAt(0).toUpperCase() + r.slice(1));
-    if (el) el.classList.toggle("selected", r === role);
-  });
-
-  var licGroup = document.getElementById("loginLicenseGroup");
-  var titleEl = document.getElementById("loginBoxTitle");
-  if (role === "manager" || role === "staff") {
-    licGroup.classList.remove("hidden");
-    titleEl.textContent = (role === "manager" ? "Manager" : "Staff / Employee") + " Login — Car Dealership License No. अनिवार्य";
-  } else {
-    licGroup.classList.add("hidden");
-    titleEl.textContent = "Gym / Car Dealership Owner Login";
-  }
-}
-
-function selectPrimaryCategory(cat) {
-  currentPrimaryCat = cat;
-  document.getElementById("gymOnboardingBox").classList.toggle("hidden", cat !== "gym");
-  document.getElementById("carOnboardingBox").classList.toggle("hidden", cat !== "car");
-
-  if (cat === "car") {
-    document.getElementById("topBrandIcon").textContent = "🚗";
-    document.getElementById("topBrandLogo").innerHTML = '🚗 <span>CAR DEALERSHIP</span> ERP';
-  } else {
-    document.getElementById("topBrandIcon").textContent = "🏋️";
-    document.getElementById("topBrandLogo").innerHTML = '🏋️ UNIVERSAL <span>ERP</span> SUITE';
-  }
-}
-
-function renderGymCategoryChips() {
-  var q = (document.getElementById("gymCatSearch").value || "").trim().toLowerCase();
-  var wrap = document.getElementById("gymCatChips");
-  wrap.innerHTML = "";
-  var list = GYM_SUBCATEGORIES.filter(function(c){ return !q || c.toLowerCase().includes(q); });
-  list.forEach(function(c) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip" + (c === selectedGymCat ? " active" : "");
-    btn.textContent = c;
-    btn.onclick = function() {
-      selectedGymCat = c;
-      document.getElementById("selectedGymCatText").textContent = c;
-      renderGymCategoryChips();
+// AUTO-CLONE STANDARD TEAM STRUCTURE FOR OTHER BRANCHES
+["Safipur Branch", "Bangarmau Branch", "Purwa Branch", "Shuklaganj Branch"].forEach(function(bName) {
+  var bCode = bName.slice(0, 3).toUpperCase();
+  DEALERSHIP_BRANCHES[bName].staff = [
+    { id: "EMP-" + bCode + "01", name: bName.split(" ")[0] + " Lead", role: "Team Leader (TL)", baseSal: 30000, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+    { id: "EMP-" + bCode + "02", name: "FSC-1 (" + bName.split(" ")[0] + ")", role: "Field Sales Exec (FSC-1)", baseSal: 17000, days: 30, targetCars: 4, soldCars: 3, accVal: 42000, rsa: 2, ew: 1, leads: [] },
+    { id: "EMP-" + bCode + "03", name: "FSC-2 (" + bName.split(" ")[0] + ")", role: "Field Sales Exec (FSC-2)", baseSal: 17000, days: 28, targetCars: 4, soldCars: 2, accVal: 35000, rsa: 1, ew: 1, leads: [] },
+    { id: "EMP-" + bCode + "04", name: "FSC-3 (" + bName.split(" ")[0] + ")", role: "Field Sales Exec (FSC-3)", baseSal: 17000, days: 29, targetCars: 4, soldCars: 4, accVal: 50000, rsa: 3, ew: 2, leads: [] },
+    { id: "EMP-" + bCode + "05", name: "FSC-4 (" + bName.split(" ")[0] + ")", role: "Field Sales Exec (FSC-4)", baseSal: 17000, days: 30, targetCars: 4, soldCars: 1, accVal: 20000, rsa: 1, ew: 0, leads: [] },
+    { id: "EMP-" + bCode + "06", name: "Branch Reception", role: "Receptionist", baseSal: 13000, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+    { id: "EMP-" + bCode + "07", name: "Branch Helper", role: "Peon / Office Boy", baseSal: 9500, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] },
+    { id: "EMP-" + bCode + "08", name: "Branch Driver", role: "Driver / Logistics", baseSal: 12500, days: 30, targetCars: 0, soldCars: 0, accVal: 0, rsa: 0, ew: 0, leads: [] }
+  ];
+  DEALERSHIP_BRANCHES[bName].bookings = [
+    { id: "BK-" + bCode + "-01", time: "2026-11-25 03:00 PM", month: "2026-11", name: "Local Customer " + bCode, phone: "9800011223", model: "Bolero Neo", mf: 2026, fuel: "Diesel", amt: 21000, delDate: "2026-12-08", fsc: "FSC-1", status: "Allotted" }
+  ];
+  DEALERSHIP_BRANCHES[bName].leads = [
+    { id: "LD-" + bCode + "-01", name: "Buyer " + bName.split(" ")[0], phone: "9900112233", model: "Thar", fsc: "FSC-1: Amit Verma", stage: "Pending Today", intent: "Demo Wanted", nextDate: "2026-12-01", remark: "कॉल पेंडिंग है", lastCallAudio: "" }
+  ];
+  DEALERSHIP_BRANCHES[bName].attendanceToday = {};
+  DEALERSHIP_BRANCHES[bName].staff.forEach(function(s, idx) {
+    DEALERSHIP_BRANCHES[bName].attendanceToday[s.id] = {
+      time: idx === 1 ? "10:18 AM" : "09:50 AM",
+      status: "Present",
+      isLate: idx === 1,
+      reason: idx === 1 ? "लोकल ट्रांसपोर्ट लेट" : "-",
+      informed: idx === 1 ? "Yes" : "Yes",
+      selfie: "Verified"
     };
-    wrap.appendChild(btn);
   });
-}
+});
 
-function renderCarBrandChips() {
-  var q = (document.getElementById("carBrandSearch").value || "").trim().toLowerCase();
-  var wrap = document.getElementById("carBrandChips");
-  wrap.innerHTML = "";
-  var list = CAR_BRANDS.filter(function(b){ return !q || b.toLowerCase().includes(q); });
-  list.forEach(function(b) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip" + (b === selectedCarBrand ? " active" : "");
-    btn.textContent = b;
-    btn.onclick = function() {
-      selectedCarBrand = b;
-      document.getElementById("selectedCarBrandText").textContent = b;
-      renderCarBrandChips();
-    };
-    wrap.appendChild(btn);
+let currentActiveBranch = "Unnao Main Hub";
+let currentCrmStage = "Pending Today";
+let currentBookingMonthFilter = "current";
+let biChartInstance = null;
+
+// =========================================================
+// TAB SWITCHING & MODULE ROUTING
+// =========================================================
+function switchModuleTab(tabKey) {
+  var modules = ["attendance", "crm", "target", "booking", "salary", "bi"];
+  modules.forEach(function(m) {
+    var el = document.getElementById("module" + m.charAt(0).toUpperCase() + m.slice(1));
+    var btn = document.getElementById("tabBtn" + m.charAt(0).toUpperCase() + m.slice(1));
+    if (el) el.classList.toggle("hidden", m !== tabKey);
+    if (btn) btn.classList.toggle("active", m === tabKey);
   });
+
+  if (tabKey === "attendance") renderAttendanceTable();
+  if (tabKey === "crm") renderCrmLeads();
+  if (tabKey === "target") renderTargetTable();
+  if (tabKey === "booking") renderBookingTable();
+  if (tabKey === "salary") renderSalaryTable();
+  if (tabKey === "bi") renderBiChart();
 }
 
-function previewGymModeRouting() {
-  var mems = Number(document.getElementById("gymMemberCount").value || 0);
-  var stf = Number(document.getElementById("gymStaffCount").value || 0);
-  var isLite = (mems < 100 && stf < 10);
-  document.getElementById("gymRoutingPreview").textContent = isLite
-    ? "Auto Routing: Members (" + mems + ") < 100 और Staff (" + stf + ") < 10 → Lite Mode में खुलेगा"
-    : "Auto Routing: Members (" + mems + ") या Staff (" + stf + ") सीमा पार → Pro Mode में खुलेगा";
+function onBranchChange() {
+  currentActiveBranch = document.getElementById("mgrBranchSelect").value;
+  document.getElementById("attBranchTitle").textContent = currentActiveBranch;
+  document.getElementById("psBranchLine").textContent = currentActiveBranch + " · Salary Period: Nov 2026";
+  renderAttendanceTable();
+  renderCrmLeads();
+  renderTargetTable();
+  renderBookingTable();
+  renderSalaryTable();
+  renderBiChart();
 }
 
-function handleSignupSubmit() {
-  var pass = document.getElementById("signupPassword").value.trim();
-  var mpin = document.getElementById("signupMpin").value.trim();
-  if (!pass || mpin.length < 4) {
-    alert("कृपया Password और कम से कम 4 अंक का MPIN दर्ज करें।");
-    return;
-  }
-
-  var codePrefix = currentPrimaryCat === "car"
-    ? selectedCarBrand.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CAR"
-    : "GYM";
-  var generatedCode = codePrefix + "-" + Math.floor(1000 + Math.random() * 9000);
-
-  var outBox = document.getElementById("signupCodeResult");
-  outBox.classList.remove("hidden");
-
-  if (currentPrimaryCat === "gym") {
-    var gName = document.getElementById("gymNameInput").value.trim() || "My Gym";
-    var mems = Number(document.getElementById("gymMemberCount").value || 0);
-    var stf = Number(document.getElementById("gymStaffCount").value || 0);
-    var mode = (mems < 100 && stf < 10) ? "Lite Mode" : "Pro Mode";
-    localStorage.setItem("ERP_ORG_PROFILE", JSON.stringify({
-      role: currentRole, cat: "gym", subCat: selectedGymCat,
-      name: gName, members: mems, staff: stf, mode: mode, code: generatedCode, pass: pass, mpin: mpin
-    }));
-    outBox.innerHTML = "✅ Sign Up सफल! आपका कोड: <b>" + generatedCode + "</b> | Mode: <b>" + mode + "</b><br><button type='button' class='btn btn-green' style='margin-top:8px;' onclick='enterGymWorkspace()'>Workspace खोलें ➔</button>";
-  } else {
-    var dName = document.getElementById("carDealershipName").value.trim() || (selectedCarBrand + " Dealership");
-    var seg = document.getElementById("carSegmentSelect").value;
-    var pType = document.getElementById("carPortalTypeSelect").value;
-    localStorage.setItem("ERP_ORG_PROFILE", JSON.stringify({
-      role: currentRole, cat: "car", brand: selectedCarBrand,
-      name: dName, segment: seg, portalType: pType, code: generatedCode, pass: pass, mpin: mpin
-    }));
-    activeDealershipPortal = pType;
-    outBox.innerHTML = "✅ Car Dealership Sign Up सफल! आपका Dealership / License Code: <b>" + generatedCode + "</b> (" + selectedCarBrand + " · " + seg + " · " + pType + ")<br><button type='button' class='btn btn-gold' style='margin-top:8px;' onclick='enterCarDealershipWorkspace()'>Dealership ERP खोलें ➔</button>";
-  }
-}
-
-function handleLoginSubmit() {
-  if (currentRole === "manager" || currentRole === "staff") {
-    var lic = (document.getElementById("loginLicenseCode").value || "").trim();
-    if (!lic) {
-      alert("❌ बिना Car Dealership License No. / Code डाले Manager या Staff लॉगिन नहीं कर सकते!");
-      return;
-    }
-  }
-
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
-
-  if (saved.cat === "car") {
-    enterCarDealershipWorkspace();
-  } else {
-    enterGymWorkspace();
-  }
-}
-
-function showAuthScreen() {
-  document.getElementById("authScreen").classList.remove("hidden");
-  document.getElementById("gymWorkspace").classList.add("hidden");
-  document.getElementById("carDealershipWorkspace").classList.add("hidden");
-  document.getElementById("activeSessionBadge").textContent = "Auth / Onboarding";
-}
-
-function enterGymWorkspace() {
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
-  var mems = Number(saved.members != null ? saved.members : 45);
-  var stf = Number(saved.staff != null ? saved.staff : 4);
-  var isLite = (mems < 100 && stf < 10);
-  var modeLabel = isLite ? "Lite Mode" : "Pro Mode";
-
-  document.getElementById("authScreen").classList.add("hidden");
-  document.getElementById("carDealershipWorkspace").classList.add("hidden");
-  document.getElementById("gymWorkspace").classList.remove("hidden");
-
-  document.getElementById("gymWorkspaceTitle").textContent = (saved.name || "Gym") + " (" + (saved.subCat || "Fitness") + ")";
-  document.getElementById("gymModeBadge").textContent = modeLabel;
-  document.getElementById("activeSessionBadge").textContent = modeLabel;
-  document.getElementById("gKpiMembers").textContent = mems;
-  document.getElementById("gKpiStaff").textContent = stf;
-  document.getElementById("gymProExtraSection").classList.toggle("hidden", isLite);
-}
-
-function enterCarDealershipWorkspace() {
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
-  var brand = saved.brand || selectedCarBrand || "Mahindra";
-  var dName = saved.name || (brand + " Dealership");
-
-  document.getElementById("topBrandLogo").innerHTML = '🚗 ' + brand.toUpperCase() + ' <span>DEALERSHIP</span>';
-  document.getElementById("carDashTitle").textContent = "🚗 " + dName + " (" + brand + ")";
-  document.getElementById("authScreen").classList.add("hidden");
-  document.getElementById("gymWorkspace").classList.add("hidden");
-  document.getElementById("carDealershipWorkspace").classList.remove("hidden");
-
-  switchDealershipPortal(saved.portalType || "Main Showroom");
-}
-
-function switchDealershipPortal(portalType) {
-  activeDealershipPortal = portalType;
-  document.getElementById("tabPortalMain").className = "btn " + (portalType === "Main Showroom" ? "btn-gold" : "btn-outline");
-  document.getElementById("tabPortalBranch").className = "btn " + (portalType === "Branch" ? "btn-gold" : "btn-outline");
-  document.getElementById("dPortalScopeLbl").textContent = portalType;
-  document.getElementById("activeSessionBadge").textContent = portalType;
-  refreshDealershipAnalytics();
-}
-
-function fmtINR(n) {
-  return "₹" + Number(n || 0).toLocaleString("en-IN");
-}
-
-function refreshDealershipAnalytics() {
-  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
-  var segFilter = document.getElementById("carFilterSegment").value;
-
-  var pSold = base.personalSold;
-  var cSold = base.commercialSold;
-  var eSold = base.evSold;
-  var shownSold = pSold + cSold + eSold;
-
-  if (segFilter === "Personal") shownSold = pSold;
-  else if (segFilter === "Commercial") shownSold = cSold;
-  else if (segFilter === "EV") shownSold = eSold;
-
-  var totExp = base.lightBill + base.staffSalary + base.rentExp + base.serviceExp + base.wifiCameraExp + base.otherOfficeExp;
-  var totGrossInflow = base.marginMoney + base.newIns + base.renIns + base.serviceRev + base.accRev;
-  var netPosition = totGrossInflow - totExp;
-
-  document.getElementById("dTotalSold").textContent = shownSold.toLocaleString("en-IN");
-  document.getElementById("dSegSplitSub").textContent = "Personal: " + pSold + " | Commercial: " + cSold;
-  document.getElementById("dNewCarRev").textContent = fmtINR(base.newCarRev);
-  document.getElementById("dMarginMoney").textContent = fmtINR(base.marginMoney);
-  document.getElementById("dTillDateCol").textContent = fmtINR(base.newCarRev + base.newIns + base.renIns + base.serviceRev + base.accRev);
-
-  document.getElementById("dNewIns").textContent = fmtINR(base.newIns);
-  document.getElementById("dRenIns").textContent = fmtINR(base.renIns);
-  document.getElementById("dServiceRev").textContent = fmtINR(base.serviceRev);
-  document.getElementById("dAccRev").textContent = fmtINR(base.accRev);
-
-  document.getElementById("dLightBill").textContent = fmtINR(base.lightBill);
-  document.getElementById("dStaffSal").textContent = fmtINR(base.staffSalary);
-  document.getElementById("dRentSrvExp").textContent = fmtINR(base.rentExp + base.serviceExp);
-  document.getElementById("dOfficeExp").textContent = fmtINR(base.wifiCameraExp + base.otherOfficeExp);
-
-  var lossBox = document.getElementById("dLossLeakageBox");
-  lossBox.innerHTML =
-    "<b>📉 Loss / Leakage &amp; Net Margin Analysis (" + activeDealershipPortal + "):</b><br>" +
-    "• कुल Gross Profit / Margin Streams: <b>" + fmtINR(totGrossInflow) + "</b> | कुल Operational Expenses: <b>" + fmtINR(totExp) + "</b><br>" +
-    "• Net Operating Surplus: <b style='color:#00ff66'>" + fmtINR(netPosition) + "</b> | संभावित Loss / Holding Alert: EV Stock सबसे अधिक दिन (54–68 दिन) स्टॉक में खड़ा है — डिस्काउंट/प्रमोशन प्लान आवश्यक।";
-
-  var tbody = document.getElementById("carStockCsrBody");
+// =========================================================
+// MODULE 1: LIVE ATTENDANCE LOGIC (SELFIE + LATE REASON)
+// =========================================================
+function renderAttendanceTable() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch] || DEALERSHIP_BRANCHES["Unnao Main Hub"];
+  var q = (document.getElementById("attStaffSearch").value || "").trim().toLowerCase();
+  var tbody = document.getElementById("attTableBody");
   tbody.innerHTML = "";
-  base.inventoryRows.forEach(function(r) {
-    if (segFilter !== "ALL" && r.seg !== segFilter) return;
+
+  var staffList = bData.staff;
+  var attMap = bData.attendanceToday || {};
+
+  var presentCount = 0;
+  var lateCount = 0;
+  var absentCount = 0;
+
+  staffList.forEach(function(s) {
+    var att = attMap[s.id] || { time: "-", status: "Absent", isLate: false, reason: "-", informed: "No", selfie: "None" };
+    if (att.status === "Present") {
+      presentCount++;
+      if (att.isLate) lateCount++;
+    } else {
+      absentCount++;
+    }
+
+    if (q && !s.name.toLowerCase().includes(q) && !s.role.toLowerCase().includes(q)) return;
+
     var tr = document.createElement("tr");
-    tr.innerHTML =
-      "<td><b>" + r.model + "</b></td>" +
-      "<td>" + r.seg + "</td>" +
-      "<td><b>" + r.days + " दिन</b></td>" +
-      "<td>" + r.sold + "</td>" +
-      "<td>" + r.csr + "</td>" +
-      "<td style='text-align:right;color:var(--gold);font-weight:800'>" + fmtINR(r.margin) + "</td>";
+    var statTag = att.status === "Present"
+      ? '<span class="tag tag-booked">✅ Present</span>'
+      : '<span class="tag tag-hot">❌ Absent</span>';
+
+    var lateBlock = att.isLate
+      ? '<span style="color:var(--red);font-weight:800;">⏰ Late: ' + att.reason + '</span><br><span style="font-size:10px;color:var(--gold);">Informed: ' + att.informed + '</span>'
+      : '<span style="color:var(--green)">On Time</span>';
+
+    tr.innerHTML = `
+      <td><b>${s.name}</b><br><small style="color:var(--muted)">${s.id}</small></td>
+      <td>${s.role}</td>
+      <td style="font-weight:800;color:var(--cyan);">${att.time}</td>
+      <td>${statTag}<br><small style="color:#8fa0bf">Selfie: ${att.selfie}</small></td>
+      <td>${lateBlock}</td>
+      <td>
+        <button type="button" class="btn btn-outline btn-mini" onclick="toggleStaffAttendance('${s.id}')">Toggle Status</button>
+      </td>
+    `;
     tbody.appendChild(tr);
   });
 
-  renderDealershipChart();
+  document.getElementById("attTotalStaff").textContent = staffList.length;
+  document.getElementById("attPresentToday").textContent = presentCount;
+  document.getElementById("attAbsentToday").textContent = absentCount;
+  document.getElementById("attLateToday").textContent = lateCount;
 }
 
-function renderDealershipChart() {
-  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
-  var style = document.getElementById("chartStyleSelect").value;
-  var ctx = document.getElementById("dealershipMainChart").getContext("2d");
+function openSelfiePunchModal() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch] || DEALERSHIP_BRANCHES["Unnao Main Hub"];
+  var sel = document.getElementById("pncStaffSelect");
+  sel.innerHTML = '<option value="">-- कर्मचारी चुनें --</option>';
+  bData.staff.forEach(function(s) {
+    var opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.name + " (" + s.role + ")";
+    sel.appendChild(opt);
+  });
 
-  if (chartInstance) {
-    chartInstance.destroy();
-  }
+  var now = new Date();
+  document.getElementById("pncDateDisplay").value = now.toISOString().slice(0, 10);
+  document.getElementById("pncTimeDisplay").value = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  onPunchStaffChange();
+  openModal("modSelfiePunch");
+}
 
-  if (style === "doughnut") {
-    chartInstance = new Chart(ctx, {
-      type: "doughnut",
-      data: {
-        labels: ["Margin Money", "New Insurance", "Renewal Insurance", "Service", "Accessories"],
-        datasets: [{
-          data: [base.marginMoney, base.newIns, base.renIns, base.serviceRev, base.accRev],
-          backgroundColor: ["#2563eb", "#f97316", "#10b981", "#a855f7", "#eab308"]
-        }]
-      },
-      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Revenue Share Breakdown" } } }
-    });
-  } else if (style === "line") {
-    chartInstance = new Chart(ctx, {
-      type: "line",
-      data: {
-        labels: base.monthlyLabels,
-        datasets: [{
-          label: "Monthly Car Sales Trend",
-          data: base.monthlySales,
-          borderColor: "#0284c7",
-          backgroundColor: "rgba(2,132,199,0.18)",
-          fill: true,
-          tension: 0.3
-        }]
-      },
-      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Monthly Sales Ratio & Trend" } } }
-    });
+function onPunchStaffChange() {
+  var now = new Date();
+  // Assume shift time 10:00 AM. After 10:00 is late
+  var isLate = now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() > 5);
+  document.getElementById("pncLateBlock").style.display = isLate ? "block" : "none";
+  document.getElementById("pncLateReason").required = isLate;
+}
+
+function handleAttendanceSubmit(e) {
+  e.preventDefault();
+  var empId = document.getElementById("pncStaffSelect").value;
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var staff = bData.staff.find(x => x.id === empId);
+  if (!staff) return;
+
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  var isLate = document.getElementById("pncLateBlock").style.display !== "none";
+  var reason = isLate ? document.getElementById("pncLateReason").value.trim() : "-";
+  var informed = isLate ? document.getElementById("pncLateInformed").value : "Yes";
+
+  bData.attendanceToday[empId] = {
+    time: timeStr,
+    status: "Present",
+    isLate: isLate,
+    reason: reason,
+    informed: informed,
+    selfie: "Verified"
+  };
+
+  alert(`📲 [TELEGRAM NOTIFICATION SENT]\n\n🏢 Branch: ${currentActiveBranch}\n👤 Staff: ${staff.name} (${staff.role})\n⏰ Time: ${timeStr}\n${isLate ? "⚠️ Late: " + reason + " | Informed: " + informed : "✅ On Time"}`);
+  closeModal("modSelfiePunch");
+  renderAttendanceTable();
+}
+
+function toggleStaffAttendance(empId) {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var cur = bData.attendanceToday[empId];
+  if (cur && cur.status === "Present") {
+    bData.attendanceToday[empId] = { time: "-", status: "Absent", isLate: false, reason: "Manual Absent", informed: "No", selfie: "None" };
   } else {
-    chartInstance = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: base.monthlyLabels,
-        datasets: [{
-          label: "Monthly Units Sold",
-          data: base.monthlySales,
-          backgroundColor: "#3b82f6",
-          borderRadius: 6
-        }]
-      },
-      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Month-wise Car Sales" } } }
-    });
+    var now = new Date();
+    bData.attendanceToday[empId] = {
+      time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      status: "Present", isLate: false, reason: "-", informed: "Yes", selfie: "Manager Override"
+    };
   }
+  renderAttendanceTable();
 }
 
-function downloadChartPng() {
-  var canvas = document.getElementById("dealershipMainChart");
-  if (!canvas) return;
-  var a = document.createElement("a");
-  a.href = canvas.toDataURL("image/png");
-  a.download = "Dealership_Chart_" + activeDealershipPortal.replace(/\s+/g, "_") + ".png";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+// =========================================================
+// MODULE 2: CRM LEADS & PIPELINE LOGIC
+// =========================================================
+function setCrmStageFilter(st) {
+  currentCrmStage = st;
+  var chips = ["Pending", "Hot", "Follow", "Booked", "NI", "All"];
+  chips.forEach(function(c) {
+    var el = document.getElementById("chipCrm" + c);
+    if (el) el.classList.remove("active");
+  });
+  if (st === "Pending Today") document.getElementById("chipCrmPending").classList.add("active");
+  else if (st === "Hot Follow-Up") document.getElementById("chipCrmHot").classList.add("active");
+  else if (st === "Follow-Up") document.getElementById("chipCrmFollow").classList.add("active");
+  else if (st === "Converted / Booked") document.getElementById("chipCrmBooked").classList.add("active");
+  else if (st === "Not Interested") document.getElementById("chipCrmNI").classList.add("active");
+  else document.getElementById("chipCrmAll").classList.add("active");
+
+  renderCrmLeads();
 }
 
-function exportDealershipExcel() {
-  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
-  var rows = base.inventoryRows.map(function(r) {
+function renderCrmLeads() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var fscFilter = document.getElementById("crmFscFilter").value;
+  var q = (document.getElementById("crmSearchInput").value || "").trim().toLowerCase();
+  var container = document.getElementById("crmLeadsContainer");
+  container.innerHTML = "";
+
+  var allLeads = bData.leads || [];
+
+  // Count badges
+  var pCnt = allLeads.filter(x => x.stage === "Pending Today").length;
+  var hCnt = allLeads.filter(x => x.stage === "Hot Follow-Up").length;
+  var fCnt = allLeads.filter(x => x.stage === "Follow-Up").length;
+  var bCnt = allLeads.filter(x => x.stage === "Converted / Booked").length;
+  var nCnt = allLeads.filter(x => x.stage === "Not Interested").length;
+
+  document.getElementById("cntPending").textContent = pCnt;
+  document.getElementById("cntHot").textContent = hCnt;
+  document.getElementById("cntFollow").textContent = fCnt;
+  document.getElementById("cntBooked").textContent = bCnt;
+  document.getElementById("cntNI").textContent = nCnt;
+  document.getElementById("cntTotalCrm").textContent = allLeads.length;
+
+  var filtered = allLeads.filter(function(ld) {
+    if (fscFilter !== "ALL" && ld.fsc !== fscFilter) return false;
+    if (currentCrmStage !== "ALL" && ld.stage !== currentCrmStage) return false;
+    if (q && !ld.name.toLowerCase().includes(q) && !ld.phone.includes(q) && !ld.model.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:24px;background:#090e1c;border-radius:12px;">इस स्टेज / FSC फ़िल्टर में कोई लीड नहीं है।</div>';
+    return;
+  }
+
+  filtered.forEach(function(ld) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+
+    var tagClass = "tag-follow";
+    if (ld.stage === "Pending Today") tagClass = "tag-pending";
+    if (ld.stage === "Hot Follow-Up") tagClass = "tag-hot";
+    if (ld.stage === "Converted / Booked") tagClass = "tag-booked";
+    if (ld.stage === "Not Interested") tagClass = "tag-ni";
+
+    var audioSnippet = ld.lastCallAudio
+      ? '<div style="background:#090e1c;border:1px dashed var(--cyan);padding:4px 8px;border-radius:6px;font-size:11px;color:var(--cyan);margin-top:5px;">🎧 <b>Last Conversation Recording:</b> ' + ld.lastCallAudio + '</div>'
+      : '';
+
+    card.innerHTML = `
+      <div class="item-top">
+        <div class="item-title">👤 ${ld.name} <span style="color:var(--gold)">(${ld.model})</span></div>
+        <span class="tag ${tagClass}">${ld.stage}</span>
+      </div>
+      <div style="font-size:12px;color:#aaa;">
+        📞 <b>+91 ${ld.phone}</b> | 👨‍💼 FSC: <span style="color:#fff">${ld.fsc}</span> | 🎯 Intent: <b>${ld.intent}</b><br>
+        📅 Next Call / Visit: <b style="color:var(--gold)">${ld.nextDate}</b><br>
+        📝 <b>Remark:</b> ${ld.remark}
+      </div>
+      ${audioSnippet}
+      <div class="action-row">
+        <a class="act-btn ab-call" href="tel:${ld.phone}">📞 Call</a>
+        <a class="act-btn ab-wa" target="_blank" href="https://wa.me/91${ld.phone}?text=नमस्ते ${encodeURIComponent(ld.name)} जी, महिंद्रा शोरूम ${encodeURIComponent(currentActiveBranch)} से संपर्क किया जा रहा है।">💬 WhatsApp</a>
+        <a class="act-btn ab-mail" href="mailto:customer@gmail.com?subject=Mahindra Dealership Offer">✉️ Email</a>
+        <button type="button" class="act-btn ab-update" onclick="openCrmUpdateModal('${ld.id}')">✏️ Follow-Up पूरा करें</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function openCrmUpdateModal(leadId) {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var ld = bData.leads.find(x => x.id === leadId);
+  if (!ld) return;
+
+  document.getElementById("crmUpLeadId").value = ld.id;
+  document.getElementById("crmUpName").value = ld.name + " (" + ld.phone + ")";
+  document.getElementById("crmUpStatus").value = ld.stage;
+  document.getElementById("crmUpNextDate").value = ld.nextDate || new Date().toISOString().slice(0, 10);
+  document.getElementById("crmUpRemark").value = ld.remark || "";
+  onCrmStatusChange();
+  openModal("modCrmUpdate");
+}
+
+function onCrmStatusChange() {
+  var st = document.getElementById("crmUpStatus").value;
+  document.getElementById("crmUpNiReasonBlock").classList.toggle("hidden", st !== "Not Interested");
+}
+
+function handleCrmUpdateSubmit(e) {
+  e.preventDefault();
+  var leadId = document.getElementById("crmUpLeadId").value;
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var ld = bData.leads.find(x => x.id === leadId);
+  if (!ld) return;
+
+  var newStage = document.getElementById("crmUpStatus").value;
+  var newRemark = document.getElementById("crmUpRemark").value.trim();
+  if (newStage === "Not Interested") {
+    newRemark += " [Reason: " + document.getElementById("crmUpNiReason").value + "]";
+  }
+
+  ld.stage = newStage;
+  ld.nextDate = document.getElementById("crmUpNextDate").value;
+  ld.intent = document.getElementById("crmUpIntent").value;
+  ld.remark = newRemark;
+
+  alert("✅ Follow-Up अपडेट हो गया! लीड स्वतः अगली तारीख व स्टेज में स्थानांतरित हो गई।");
+  closeModal("modCrmUpdate");
+  renderCrmLeads();
+}
+
+function openNewLeadModal() {
+  var nm = prompt("ग्राहक का नाम (Customer Name):");
+  if (!nm) return;
+  var ph = prompt("10 अंक मोबाइल नंबर (Phone):");
+  var mod = prompt("गाड़ी मॉडल (e.g. Scorpio-N, Thar, Bolero):") || "Scorpio-N";
+
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  bData.leads.unshift({
+    id: "LD-" + Date.now().toString().slice(-4),
+    name: nm.trim(),
+    phone: (ph || "").replace(/\D/g, "").slice(-10),
+    model: mod.trim(),
+    fsc: "FSC-1: Amit Verma",
+    stage: "Pending Today",
+    intent: "Showroom Inquiry",
+    nextDate: new Date().toISOString().slice(0, 10),
+    remark: "नई पूछताछ दर्ज हुई, तुरंत कॉल करना है",
+    lastCallAudio: ""
+  });
+  renderCrmLeads();
+}
+
+// =========================================================
+// MODULE 3: TARGET & INCENTIVE CALCULATOR
+// =========================================================
+function renderTargetTable() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var tbody = document.getElementById("targetTableBody");
+  tbody.innerHTML = "";
+
+  var fscList = bData.staff.filter(x => x.targetCars > 0);
+
+  fscList.forEach(function(f) {
+    var pct = Math.round((f.soldCars / f.targetCars) * 100);
+    var isEligible = pct >= 60;
+
+    // Calculation Rule:
+    // Payout only if >= 60%
+    var carInc = isEligible ? f.soldCars * 500 : 0;
+    var accInc = isEligible ? Math.round(f.accVal * 0.01) : 0;
+    var rsaInc = isEligible ? f.rsa * 100 : 0;
+    var ewInc = isEligible ? f.ew * 200 : 0;
+    var totInc = carInc + accInc + rsaInc + ewInc;
+
+    var tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${f.name}</b><br><small style="color:var(--muted)">${f.role}</small></td>
+      <td style="text-align:center;font-weight:800;">${f.targetCars}</td>
+      <td style="text-align:center;color:var(--cyan);font-weight:800;">${f.soldCars}</td>
+      <td style="text-align:center;font-weight:900;color:${isEligible ? 'var(--green)' : 'var(--red)'};">
+        ${pct}% ${isEligible ? '🎯 Unlocked' : '🔒 Locked (<60%)'}
+      </td>
+      <td>₹${f.accVal.toLocaleString('en-IN')}<br><small style="color:var(--gold)">(1% = ₹${accInc})</small></td>
+      <td>EW: ${f.ew} | RSA: ${f.rsa}</td>
+      <td><small style="color:#aaa">Walk-in: 50% | Field: 30% | Online: 20%</small></td>
+      <td style="font-weight:900;color:var(--gold);font-size:13px;">₹${totInc.toLocaleString('en-IN')}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function downloadTargetExcel() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var rows = bData.staff.filter(x => x.targetCars > 0).map(function(f) {
+    var pct = Math.round((f.soldCars / f.targetCars) * 100);
+    var isEligible = pct >= 60;
+    var totInc = isEligible ? (f.soldCars * 500 + Math.round(f.accVal * 0.01) + f.rsa * 100 + f.ew * 200) : 0;
     return {
-      "Portal": activeDealershipPortal,
-      "Model": r.model,
-      "Segment": r.seg,
-      "Stock Days": r.days,
-      "Sold Units": r.sold,
-      "CSR": r.csr,
-      "Margin (₹)": r.margin
+      "Executive": f.name,
+      "Target (Units)": f.targetCars,
+      "Sold (Units)": f.soldCars,
+      "Achievement %": pct + "%",
+      "Accessories (₹)": f.accVal,
+      "Incentive (₹)": totInc
     };
   });
   var ws = XLSX.utils.json_to_sheet(rows);
   var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Dealership_Report");
-  XLSX.writeFile(wb, "Dealership_Report_" + activeDealershipPortal.replace(/\s+/g, "_") + ".xlsx");
+  XLSX.utils.book_append_sheet(wb, ws, "Targets");
+  XLSX.writeFile(wb, "Sales_Target_" + currentActiveBranch.replace(/\s+/g, "_") + ".xlsx");
 }
 
-function exportGoogleSheetsCsv() {
-  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
-  var csv = "Portal,Model,Segment,Stock Days,Sold Units,CSR,Margin\n";
-  base.inventoryRows.forEach(function(r) {
-    csv += `"${activeDealershipPortal}","${r.model}","${r.seg}",${r.days},${r.sold},"${r.csr}",${r.margin}\n`;
+// =========================================================
+// MODULE 4: CAR BOOKING MASTER REGISTER
+// =========================================================
+function filterBookingMonth(mode) {
+  currentBookingMonthFilter = mode;
+  document.getElementById("btnBookThisMonth").className = "btn btn-mini " + (mode === "current" ? "btn-cyan" : "btn-outline");
+  document.getElementById("btnBookAllMonths").className = "btn btn-mini " + (mode === "all" ? "btn-cyan" : "btn-outline");
+  renderBookingTable();
+}
+
+function renderBookingTable() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var tbody = document.getElementById("bookingTableBody");
+  tbody.innerHTML = "";
+
+  var bookings = bData.bookings || [];
+  var currentMonthStr = "2026-11";
+
+  var filtered = bookings.filter(function(b) {
+    if (currentBookingMonthFilter === "current") return b.month === currentMonthStr;
+    return true;
   });
-  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#666;padding:20px">कोई बुकिंग रिकॉर्ड नहीं मिला।</td></tr>';
+    return;
+  }
+
+  filtered.forEach(function(b) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${b.id}</b><br><small style="color:var(--muted)">${b.time}</small></td>
+      <td><b>${b.name}</b><br><small style="color:#aaa">📞 ${b.phone}</small></td>
+      <td><b>${b.model}</b></td>
+      <td>${b.mf} · <span style="color:var(--cyan)">${b.fuel}</span></td>
+      <td style="font-weight:900;color:var(--green)">₹${Number(b.amt).toLocaleString('en-IN')}</td>
+      <td style="color:var(--gold);font-weight:800;">${b.delDate}</td>
+      <td>${b.fsc}</td>
+      <td><span class="tag tag-booked">${b.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openNewBookingModal() {
+  openModal("modNewBooking");
+}
+
+function handleNewBookingSubmit(e) {
+  e.preventDefault();
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var bk = {
+    id: "BK-2611-" + Math.floor(10 + Math.random() * 90),
+    time: new Date().toLocaleString(),
+    month: "2026-11",
+    name: document.getElementById("nbName").value.trim(),
+    phone: document.getElementById("nbPhone").value.trim(),
+    model: document.getElementById("nbModel").value,
+    mf: Number(document.getElementById("nbMfYear").value || 2026),
+    fuel: document.getElementById("nbFuel").value,
+    amt: Number(document.getElementById("nbAmount").value || 21000),
+    delDate: document.getElementById("nbDeliveryDate").value,
+    fsc: document.getElementById("nbFsc").value,
+    status: "Allotted / Confirmed"
+  };
+
+  bData.bookings.unshift(bk);
+  alert("✅ गाड़ी की बुकिंग दर्ज हो गई! Booking ID: " + bk.id);
+  closeModal("modNewBooking");
+  renderBookingTable();
+}
+
+// =========================================================
+// MODULE 5: STAFF SALARY & PAYSLIP LOGIC
+// =========================================================
+function renderSalaryTable() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var q = (document.getElementById("salSearchInput").value || "").trim().toLowerCase();
+  var tbody = document.getElementById("salaryTableBody");
+  tbody.innerHTML = "";
+
+  var staffList = bData.staff;
+  var basicTot = 0, incTot = 0, netTot = 0;
+
+  staffList.forEach(function(s) {
+    var pct = s.targetCars > 0 ? Math.round((s.soldCars / s.targetCars) * 100) : 0;
+    var isEligible = pct >= 60;
+    var earnedInc = isEligible ? (s.soldCars * 500 + Math.round(s.accVal * 0.01) + s.rsa * 100 + s.ew * 200) : 0;
+    var advanceDed = 0;
+    var earnedBasic = Math.round((s.baseSal / 30) * s.days);
+    var netPayable = earnedBasic + earnedInc - advanceDed;
+
+    basicTot += earnedBasic;
+    incTot += earnedInc;
+    netTot += netPayable;
+
+    if (q && !s.name.toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return;
+
+    var tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${s.name}</b><br><small style="color:var(--cyan)">${s.id}</small></td>
+      <td>${s.role}</td>
+      <td>${s.days} / 30</td>
+      <td>₹${earnedBasic.toLocaleString('en-IN')}</td>
+      <td style="color:var(--green)">₹${earnedInc.toLocaleString('en-IN')}</td>
+      <td style="color:var(--red)">-₹${advanceDed}</td>
+      <td style="font-weight:900;color:var(--gold)">₹${netPayable.toLocaleString('en-IN')}</td>
+      <td>
+        <button type="button" class="btn btn-gold btn-mini" onclick="openPayslipModal('${s.id}')">📄 Slip</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("salStaffCount").textContent = staffList.length;
+  document.getElementById("salBasicTotal").textContent = "₹" + basicTot.toLocaleString('en-IN');
+  document.getElementById("salIncentiveTotal").textContent = "₹" + incTot.toLocaleString('en-IN');
+  document.getElementById("salNetTotal").textContent = "₹" + netTot.toLocaleString('en-IN');
+}
+
+function openPayslipModal(empId) {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var s = bData.staff.find(x => x.id === empId);
+  if (!s) return;
+
+  var pct = s.targetCars > 0 ? Math.round((s.soldCars / s.targetCars) * 100) : 0;
+  var isEligible = pct >= 60;
+  var earnedInc = isEligible ? (s.soldCars * 500 + Math.round(s.accVal * 0.01) + s.rsa * 100 + s.ew * 200) : 0;
+  var earnedBasic = Math.round((s.baseSal / 30) * s.days);
+  var netPayable = earnedBasic + earnedInc;
+
+  document.getElementById("psEmpName").textContent = s.name;
+  document.getElementById("psEmpId").textContent = s.id;
+  document.getElementById("psEmpRole").textContent = s.role;
+  document.getElementById("psEmpDays").textContent = s.days + " / 30 Days";
+  document.getElementById("psBaseAmt").textContent = "₹" + earnedBasic.toLocaleString('en-IN');
+  document.getElementById("psIncAmt").textContent = "₹" + earnedInc.toLocaleString('en-IN');
+  document.getElementById("psDedAmt").textContent = "-₹0";
+  document.getElementById("psNetAmt").textContent = "₹" + netPayable.toLocaleString('en-IN');
+
+  openModal("modPayslip");
+}
+
+function downloadAllSalariesExcel() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var rows = bData.staff.map(function(s) {
+    var pct = s.targetCars > 0 ? Math.round((s.soldCars / s.targetCars) * 100) : 0;
+    var isEligible = pct >= 60;
+    var inc = isEligible ? (s.soldCars * 500 + Math.round(s.accVal * 0.01) + s.rsa * 100 + s.ew * 200) : 0;
+    return {
+      "Emp ID": s.id,
+      "Name": s.name,
+      "Role": s.role,
+      "Working Days": s.days,
+      "Basic Salary": s.baseSal,
+      "Incentive": inc,
+      "Net Payable": Math.round((s.baseSal / 30) * s.days) + inc
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(rows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Salaries");
+  XLSX.writeFile(wb, "Staff_Salary_" + currentActiveBranch.replace(/\s+/g, "_") + ".xlsx");
+}
+
+// =========================================================
+// MODULE 6: BI CHARTS & EXCEL EXPORTS (REFERENCE IMAGES)
+// =========================================================
+function renderBiChart() {
+  var style = document.getElementById("biChartSelect").value;
+  var ctx = document.getElementById("biCanvas").getContext("2d");
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+
+  if (biChartInstance) biChartInstance.destroy();
+
+  if (style === "donut") {
+    // Reference Image 2 / 4: Revenue Share by Salesperson
+    var fscNames = bData.staff.filter(x => x.targetCars > 0).map(x => x.name);
+    var fscRevs = bData.staff.filter(x => x.targetCars > 0).map(x => x.soldCars * 1250000);
+    biChartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: fscNames,
+        datasets: [{
+          data: fscRevs,
+          backgroundColor: ["#2563eb", "#ea580c", "#16a34a", "#9333ea"]
+        }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "Revenue Share by Salesperson (Donut Chart)" } } }
+    });
+  } else if (style === "bar") {
+    // Reference Image 3: 3-D Bar / Comparison Chart
+    var bNames = Object.keys(DEALERSHIP_BRANCHES);
+    biChartInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: bNames,
+        datasets: [{
+          label: "Branch Total Car Bookings",
+          data: [4, 2, 2, 1, 2],
+          backgroundColor: "#f59e0b"
+        }]
+      },
+      options: { indexAxis: 'y', responsive: true, plugins: { title: { display: true, text: "Branch Comparison (Bar Chart)" } } }
+    });
+  } else if (style === "combo") {
+    // Reference Image 3: Combo / Line Chart
+    biChartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+        datasets: [
+          { label: "Car Delivery Ratio", data: [65, 78, 85, 80, 92, 88], borderColor: "#0284c7", tension: 0.3 },
+          { label: "Customer Footfall", data: [110, 140, 160, 135, 175, 150], borderColor: "#10b981", tension: 0.3 }
+        ]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "Sales Trends & Volume (Line / Combo Chart)" } } }
+    });
+  } else {
+    // Reference Image 1: 3-D Column Chart (Target vs Achieved)
+    var fscs = bData.staff.filter(x => x.targetCars > 0).map(x => x.name);
+    biChartInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: fscs,
+        datasets: [
+          { label: "Target (Units)", data: [4, 4, 4, 4], backgroundColor: "#3b82f6" },
+          { label: "Sold (Units)", data: bData.staff.filter(x => x.targetCars > 0).map(x => x.soldCars), backgroundColor: "#f97316" }
+        ]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: "Sales Targets vs Achieved (Column Chart)" } } }
+    });
+  }
+}
+
+function downloadBiChartPng() {
+  var canvas = document.getElementById("biCanvas");
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "GoogleSheets_Import_" + activeDealershipPortal.replace(/\s+/g, "_") + ".csv";
+  a.href = canvas.toDataURL("image/png");
+  a.download = "BI_Chart_" + currentActiveBranch.replace(/\s+/g, "_") + ".png";
   document.body.appendChild(a);
   a.click();
   a.remove();
 }
 
-function shareSummaryWhatsApp() {
-  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
-  var txt = "🚗 *" + activeDealershipPortal + " Report*
-" +
-    "• Personal Sold: " + base.personalSold + " | Commercial Sold: " + base.commercialSold + "
-" +
-    "• New Car Revenue: " + fmtINR(base.newCarRev) + "
-" +
-    "• Margin Money: " + fmtINR(base.marginMoney) + "
-" +
-    "• Insurance (New+Renewal): " + fmtINR(base.newIns + base.renIns) + "
-" +
-    "• Service + Accessories: " + fmtINR(base.serviceRev + base.accRev);
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+function exportFullErpExcel() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var wb = XLSX.utils.book_new();
+
+  // Tab 1: Bookings
+  var ws1 = XLSX.utils.json_to_sheet(bData.bookings);
+  XLSX.utils.book_append_sheet(wb, ws1, "Bookings");
+
+  // Tab 2: Targets & Incentive
+  var ws2 = XLSX.utils.json_to_sheet(bData.staff.filter(x => x.targetCars > 0));
+  XLSX.utils.book_append_sheet(wb, ws2, "Targets");
+
+  // Tab 3: Salary
+  var ws3 = XLSX.utils.json_to_sheet(bData.staff);
+  XLSX.utils.book_append_sheet(wb, ws3, "Staff_Salary");
+
+  XLSX.writeFile(wb, "Full_ERP_Dossier_" + currentActiveBranch.replace(/\s+/g, "_") + ".xlsx");
 }
 
-function openRecovery(type) {
-  recoveryType = type;
-  document.getElementById("recoveryBox").classList.remove("hidden");
-  var titles = {
-    forgot_pass: "Forgot Password",
-    forgot_mpin: "Forgot MPIN",
-    forgot_email: "Forgot Email ID",
-    change_pass: "Change Password"
-  };
-  document.getElementById("recoveryTitle").textContent = titles[type] || "Account Recovery";
-  document.getElementById("recNewSecretGroup").classList.toggle("hidden", type === "forgot_email");
-  document.getElementById("recOutputMsg").textContent = "";
+function exportGoogleSheetsCsv() {
+  var bData = DEALERSHIP_BRANCHES[currentActiveBranch];
+  var csv = "BookingID,Customer,Phone,Model,Amount,DeliveryDate,FSC,Status\n";
+  bData.bookings.forEach(function(b) {
+    csv += `"${b.id}","${b.name}","${b.phone}","${b.model}",${b.amt},"${b.delDate}","${b.fsc}","${b.status}"\n`;
+  });
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "GoogleSheets_Bookings_" + currentActiveBranch.replace(/\s+/g, "_") + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
-function closeRecovery() {
-  document.getElementById("recoveryBox").classList.add("hidden");
+// MODAL UTILITIES
+function openModal(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.add("open");
+}
+function closeModal(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.remove("open");
 }
 
-function executeRecoveryAction() {
-  var idVal = (document.getElementById("recIdentifier").value || "").trim();
-  var newSec = (document.getElementById("recNewSecret").value || "").trim();
-  var out = document.getElementById("recOutputMsg");
-  if (!idVal) {
-    out.textContent = "कृपया मोबाइल या Email दर्ज करें।";
+function showAuthScreen() {
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("managerDashboard").classList.add("hidden");
+}
+
+function handleLoginSubmit() {
+  var lic = document.getElementById("loginLicenseCode").value.trim();
+  if (!lic) {
+    alert("❌ Car Dealership License Code अनिवार्य है!");
     return;
   }
-  if (recoveryType === "forgot_email") {
-    out.textContent = "✅ आपकी रजिस्टर्ड Email / ID का रिमाइंडर " + idVal + " पर भेज दिया गया है।";
-  } else {
-    if (!newSec) {
-      out.textContent = "कृपया नया Password या MPIN दर्ज करें।";
-      return;
-    }
-    out.textContent = "✅ आपका क्रेडेंशियल सफलतापूर्वक अपडेट कर दिया गया है!";
-  }
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("managerDashboard").classList.remove("hidden");
+  onBranchChange();
 }
 
 window.addEventListener("DOMContentLoaded", function() {
-  renderGymCategoryChips();
-  renderCarBrandChips();
-  previewGymModeRouting();
-  setAuthTab("login");
-  selectRole("owner");
+  onBranchChange();
 });
 </script>
 </body>
