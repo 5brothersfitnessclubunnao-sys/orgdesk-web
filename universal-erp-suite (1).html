@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Universal ERP — Smart Dealership &amp; Gym Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #070a14;
+  --panel: #0d1424;
+  --card: #131c34;
+  --card-border: #1f2c4e;
+  --gold: #ffb800;
+  --cyan: #00d2ff;
+  --green: #00e676;
+  --purple: #b388ff;
+  --orange: #ff9100;
+  --red: #ff5252;
+  --text: #ffffff;
+  --muted: #8e9dbd;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+/* APP CONTAINER: MOBILE FITTED TO 480PX MAX, AUTO CENTERED */
+.app-container {
+  width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh;
+  display: flex; flex-direction: column; position: relative; background: var(--bg);
+  padding-bottom: 78px;
+}
+
+/* APP HEADER */
+.app-header {
+  position: sticky; top: 0; z-index: 1000;
+  background: rgba(13, 20, 36, 0.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--card-border);
+  padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+}
+.header-brand { display: flex; align-items: center; gap: 8px; }
+.header-brand .logo-icon { font-size: 22px; }
+.header-brand .title { font-size: 15px; font-weight: 900; color: #fff; line-height: 1.2; }
+.header-brand .title span { color: var(--cyan); }
+.header-brand .subtitle { font-size: 10.5px; color: var(--muted); }
+.badge-role {
+  background: rgba(0, 210, 255, 0.14); border: 1px solid var(--cyan); color: var(--cyan);
+  padding: 3px 8px; border-radius: 12px; font-size: 10.5px; font-weight: 800;
+}
+
+/* BOTTOM NAVIGATION BAR FOR NATIVE APP FEEL */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 64px; background: rgba(10, 15, 28, 0.96);
+  border-top: 1.5px solid var(--card-border); display: flex; justify-content: space-around;
+  align-items: center; z-index: 10000; backdrop-filter: blur(15px);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; color: var(--muted); cursor: pointer; text-decoration: none; width: 20%;
+  font-size: 10.5px; font-weight: 700; transition: color 0.15s;
+}
+.nav-item.active { color: var(--cyan); }
+.nav-item .nav-icon { font-size: 20px; line-height: 1; }
+
+/* CONTENT PADDING */
+.content-body { padding: 12px; flex: 1; }
+
+/* PANELS & CARDS */
+.panel {
+  background: var(--panel); border: 1.2px solid var(--card-border); border-radius: 16px;
+  padding: 14px; margin-bottom: 12px;
+}
+.sec-hdr {
+  font-size: 13.5px; font-weight: 800; color: var(--gold); margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+
+/* BUTTONS */
+.btn {
+  border: 0; border-radius: 10px; padding: 10px 14px; font-size: 12px; font-weight: 800;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  user-select: none;
+}
+.btn-cyan { background: var(--cyan); color: #000; }
+.btn-gold { background: var(--gold); color: #000; }
+.btn-green { background: var(--green); color: #000; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-outline { background: #111a33; border: 1px solid var(--card-border); color: #fff; }
+.btn-mini { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
+
+/* FORM CONTROLS */
+.fg { margin-bottom: 10px; }
+.fg label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.fc {
+  width: 100%; background: #070c17; border: 1px solid var(--card-border); color: #fff;
+  padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-family: inherit; outline: none;
+}
+.fc:focus { border-color: var(--cyan); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* KPI CARDS */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.kpi-card {
+  background: var(--card); border: 1.2px solid var(--card-border); border-radius: 14px;
+  padding: 12px 10px; text-align: center;
+}
+.kpi-card.highlight { border-color: var(--gold); background: linear-gradient(145deg, #261c06, #11192e); }
+.kpi-card.green { border-color: var(--green); background: linear-gradient(145deg, #092613, #11192e); }
+.kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.kpi-val { font-size: 20px; font-weight: 900; margin: 3px 0; }
+.kpi-sub { font-size: 10.5px; color: #b7c6e3; }
+
+/* ITEM CARD */
+.item-card {
+  background: var(--card); border: 1.2px solid var(--card-border); border-radius: 12px;
+  padding: 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.45;
+}
+.item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.item-title { font-weight: 800; font-size: 13px; color: #fff; }
+.tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+.tag-pending { background: rgba(255, 184, 0, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+.tag-hot { background: rgba(255, 82, 82, 0.2); color: var(--red); border: 1px solid var(--red); }
+.tag-booked { background: rgba(0, 230, 118, 0.2); color: var(--green); border: 1px solid var(--green); }
+.tag-td { background: rgba(0, 210, 255, 0.2); color: var(--cyan); border: 1px solid var(--cyan); }
+
+/* ACTIONS */
+.action-row { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1a2542; flex-wrap: wrap; }
+.act-btn {
+  flex: 1; min-width: 65px; padding: 6px 4px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+  cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 4px; border: 0;
+}
+.ab-call { background: #1565c0; color: #fff; }
+.ab-wa { background: #25d366; color: #000; }
+.ab-td { background: var(--cyan); color: #000; }
+
+/* MODALS */
+.modal-ov {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+  z-index: 99999; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
+}
+.modal-ov.open { display: flex; }
+.modal-box {
+  background: #10162a; border: 1.5px solid var(--cyan); border-radius: 16px;
+  width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 14px;
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; margin-bottom: 10px; }
+.x-btn { background: none; border: 0; color: var(--red); font-size: 22px; font-weight: 900; cursor: pointer; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: left; }
+th, td { padding: 7px 5px; border-bottom: 1px solid #1a2748; }
+th { color: var(--gold); background: #0b1120; font-weight: 800; }
+
+.hidden { display: none !important; }
+
+/* ATTENDANCE CAMERA SIMULATION BOX */
+.cam-preview-box {
+  width: 100%; height: 160px; background: #050811; border: 1.5px dashed var(--cyan);
+  border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 10px; position: relative; overflow: hidden;
+}
+.cam-preview-box video { width: 100%; height: 100%; object-fit: cover; }
+.cam-live-dot {
+  position: absolute; top: 8px; right: 8px; background: #ff3333; color: #fff;
+  font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 8px; display: flex; align-items: center; gap: 4px;
+}
+.dot-blink { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- TOP APP HEADER -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="logo-icon">🚗</div>
+      <div>
+        <div class="title">MAHINDRA <span>ERP</span></div>
+        <div class="subtitle" id="topActiveBranchLabel">Unnao Main Hub</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="badge-role" id="topRoleBadge">Staff (FSC)</span>
+      <button type="button" class="btn btn-outline btn-mini" onclick="logoutSession()">Lock</button>
+    </div>
+  </header>
+
+  <div class="content-body">
+    <!-- ======================================================= -->
+    <!-- 1. SMART LOGIN SCREEN (WITH AUTO BRANCH & MANAGER DETECT) -->
+    <!-- ======================================================= -->
+    <div id="screenLogin" class="panel">
+      <div class="sec-hdr">
+        <span>🔐 Dealership &amp; Staff Login</span>
+        <span style="font-size:11px;color:var(--cyan)">Personal App View</span>
+      </div>
+
+      <div class="fg">
+        <label>लॉगिन भूमिका चुनें (Role) *</label>
+        <div class="row-2">
+          <button type="button" class="btn btn-cyan" id="btnRoleStaff" onclick="selectLoginRole('staff')">🧑‍💼 Staff / FSC</button>
+          <button type="button" class="btn btn-outline" id="btnRoleManager" onclick="selectLoginRole('manager')">👔 Branch Manager</button>
+        </div>
+      </div>
+
+      <!-- EMPLOYEE CODE INPUT (AUTO-DISPLAYS BRANCH & MANAGER NAME) -->
+      <div class="fg" id="loginEmpCodeGroup">
+        <label>Employee Code (जैसे EMP-U02, EMP-S02, EMP-B02) *</label>
+        <input type="text" class="fc" id="loginEmpCodeInput" placeholder="उदा. EMP-U02" oninput="detectBranchAndManagerFromCode()">
+        
+        <!-- AUTO DETECTED BRANCH & MANAGER BANNER -->
+        <div id="autoBranchDetectBox" style="display:none;background:#0d1c36;border:1.5px solid var(--cyan);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:11.5px;">
+          🏢 <b>शाखा (Branch):</b> <span id="dtBranchName" style="color:var(--gold)">--</span> (<span id="dtBranchCode">--</span>)<br>
+          👔 <b>शाखा प्रबंधक (Manager):</b> <span id="dtManagerName" style="color:#00ff99;font-weight:800;">--</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Password / MPIN *</label>
+          <input type="password" class="fc" id="loginPassword" value="5555" placeholder="4-अंक MPIN या पासवर्ड">
+        </div>
+        <div class="fg">
+          <label>शाखा (Auto Verified)</label>
+          <input type="text" class="fc" id="loginDetectedBranch" readonly value="Unnao Main Hub">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-green" style="width:100%;padding:12px;margin-top:6px;" onclick="executeLogin()">
+        🚀 Personal App में प्रवेश करें (Login)
+      </button>
+
+      <div style="font-size:11px;color:#8fa0bf;text-align:center;margin-top:10px;">
+        💡 डेमो टेस्ट कोड: <b>EMP-U02</b> (Amit Verma - Unnao) | <b>EMP-S02</b> (Safipur) | <b>EMP-U01</b> (Manager)
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 2. STAFF PERSONAL WORKSPACE (COMPLETELY ISOLATED)       -->
+    <!-- ======================================================= -->
+    <div id="screenStaff" class="hidden">
+      <!-- PERSONAL WELCOME CARD -->
+      <div class="panel" style="background:linear-gradient(145deg, #18264a, #0b1122);border-color:var(--cyan);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:var(--cyan);font-weight:800;">FSC PERSONAL WORKSPACE</div>
+            <h2 style="font-size:17px;font-weight:900;color:#fff;" id="staffProfileName">Amit Verma</h2>
+            <div style="font-size:11px;color:#aaa;">Emp ID: <span id="staffProfileId">EMP-U02</span> · <span id="staffProfileBranch">Unnao Main Hub</span></div>
+          </div>
+          <button type="button" class="btn btn-cyan btn-mini" onclick="openSelfiePunchModal()">🤳 उपस्थिति पंच</button>
+        </div>
+      </div>
+
+      <!-- PERSONAL TARGETS & INCENTIVE PROGRESS -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>🎯 मेरा मासिक लक्ष्य (My Nov 2026 Target)</span>
+          <span class="badge-pill" id="staffTargetBadge">3 / 4 Cars</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card highlight">
+            <div class="kpi-lbl">कार टारगेट</div>
+            <div class="kpi-val" style="color:var(--gold);" id="sTargetCars">4 Cars</div>
+            <div class="kpi-sub" id="sTargetAchieved">3 Sold (75% Achieved)</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-lbl">इंसेंटिव पेयबल (Unlocked)</div>
+            <div class="kpi-val" style="color:var(--green);" id="sIncentiveEarned">₹2,840</div>
+            <div class="kpi-sub">Car ₹1,500 + Acc ₹540 + RSA/EW</div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:#aaa;background:#090e1c;padding:8px 10px;border-radius:8px;">
+          💡 <b>इंसेंटिव नियम:</b> 60% टारगेट पार = ₹500 प्रति कार, 1% एक्सेसरीज़, ₹100 RSA, ₹200 EW अनलॉक।
+        </div>
+      </div>
+
+      <!-- QUICK STAFF SERVICES (LEAVE & ADVANCE SALARY) -->
+      <div class="row-2" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-gold" onclick="openModal('modApplyLeave')">🏖️ छुट्टी आवेदन (Leave)</button>
+        <button type="button" class="btn btn-cyan" onclick="openModal('modApplyAdvance')">💵 एडवांस वेतन (Advance)</button>
+      </div>
+
+      <!-- PERSONAL CRM LEADS (ONLY THIS FSC'S LEADS) -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>📞 मेरे ग्राहक व फ़ॉलो-अप (My Follow-Ups)</span>
+          <button type="button" class="btn btn-green btn-mini" onclick="openNewLeadModal()">➕ नई Lead</button>
+        </div>
+
+        <div class="fg">
+          <input type="text" class="fc" id="staffLeadSearch" placeholder="🔍 ग्राहक का नाम या मोबाइल खोजें..." oninput="renderStaffPersonalLeads()">
+        </div>
+
+        <div id="staffLeadsList"></div>
+      </div>
+
+      <!-- MY BOOKINGS -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>🚘 मेरी गाड़ियां बुकिंग (My Bookings)</span>
+          <button type="button" class="btn btn-cyan btn-mini" onclick="openModal('modNewBooking')">➕ नई Booking</button>
+        </div>
+        <div id="staffBookingsList"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 3. MANAGER HUB WORKSPACE (ALL BRANCHES, ATTENDANCE & APPROVALS) -->
+    <!-- ======================================================= -->
+    <div id="screenManager" class="hidden">
+      <!-- BRANCH CHANGER -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>📍 शाखा चयन (Manager Hub View)</span>
+        </div>
+        <select class="fc" id="mgrBranchDropdown" style="font-weight:800;border-color:var(--gold);" onchange="onManagerBranchSwitch()">
+          <option value="Unnao Main Hub">🏢 Unnao Main Hub</option>
+          <option value="Safipur Branch">🏬 Safipur Branch (सफीपुर)</option>
+          <option value="Bangarmau Branch">🏬 Bangarmau Branch (बांगरमऊ)</option>
+          <option value="Purwa Branch">🏬 Purwa Branch (पुरवा)</option>
+          <option value="Shuklaganj Branch">🏬 Shuklaganj Branch (शुक्लागंज)</option>
+        </select>
+      
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="submitBranchSelection()">✅ Submit Branch &amp; Load Data</button>
+        <button type="button" class="btn btn-cyan" style="flex:1;" onclick="openEmployeeInspectorModal()">👁️ Inspect Employee (View Only)</button>
+      </div>
+      <div id="branchSubmittedBanner" style="display:none;margin-top:10px;background:#091b33;border:1.5px solid var(--cyan);border-radius:10px;padding:10px;font-size:11.5px;color:#dbeafe;"></div>
+
+      </div>
+
+      <!-- PENDING APPROVAL QUEUE (TEST DRIVES, LEAVES, ADVANCES) -->
+      <div class="panel" style="border-color:var(--gold);">
+        <div class="sec-hdr">
+          <span style="color:var(--gold);">🔔 अनुमोदन कतार (Pending Approvals Queue)</span>
+          <span class="badge-pill" id="mgrApprovalBadge" style="background:#241b00;color:var(--gold);border-color:var(--gold);">0 Action Required</span>
+        </div>
+        <div id="mgrApprovalList"></div>
+      </div>
+
+      <!-- STAFF MANAGEMENT (CREATE & EDIT EMP IDs) -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>👥 शाखा कर्मचारी प्रबंधन (Staff ID &amp; Code Management)</span>
+          <button type="button" class="btn btn-cyan btn-mini" onclick="openCreateStaffModal()">➕ नया Staff ID बनाएं</button>
+        </div>
+        <div id="mgrStaffDirectory"></div>
+      </div>
+
+      <!-- LIVE STAFF ATTENDANCE WITH LATE LOGS -->
+      <div class="panel">
+        <div class="sec-hdr">
+          <span>✅ Live Attendance (5 Brother's Style Kiosk)</span>
+          <button type="button" class="btn btn-cyan btn-mini" onclick="openSelfiePunchModal()">🤳 Staff Punch</button>
+        </div>
+        <div id="mgrAttendanceList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATIVE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="bNavHome" onclick="switchBottomNav('home')">
+      <div class="nav-icon">🏠</div>
+      <span>होम</span>
+    </div>
+    <div class="nav-item" id="bNavAttend" onclick="switchBottomNav('attend')">
+      <div class="nav-icon">🤳</div>
+      <span>हाजिरी</span>
+    </div>
+    <div class="nav-item" id="bNavTd" onclick="switchBottomNav('testdrive')">
+      <div class="nav-icon">🚘</div>
+      <span>Test Drive</span>
+    </div>
+    <div class="nav-item" id="bNavBook" onclick="switchBottomNav('booking')">
+      <div class="nav-icon">📋</div>
+      <span>बुकिंग</span>
+    </div>
+    <div class="nav-item" id="bNavProfile" onclick="switchBottomNav('profile')">
+      <div class="nav-icon">👤</div>
+      <span>प्रोफाइल</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL: TEST DRIVE REQUIRED (AUTO-FETCH & DIFFERENT SEGMENT) -->
+<!-- ======================================================= -->
+<div class="modal-ov" id="modRequiredTestDrive">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">🚘 Required Test Drive Booking</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modRequiredTestDrive')">&times;</button>
+    </div>
+
+    <form onsubmit="handleTestDriveSubmit(event)">
+      <!-- CUSTOMER AUTO-SEARCH -->
+      <div class="fg">
+        <label>ग्राहक खोजें (Search Customer Name or Phone) *</label>
+        <input type="text" class="fc" id="tdCustomerSearch" placeholder="ग्राहक का नाम या मोबाइल लिखें..." oninput="autoFetchLeadForTestDrive()">
+      </div>
+
+      <!-- AUTO-FETCHED DETAILS BANNER -->
+      <div id="tdAutoFetchBanner" style="display:none;background:#0d1e38;border:1px solid var(--cyan);border-radius:10px;padding:9px;margin-bottom:10px;font-size:11.5px;">
+        👤 <b>ग्राहक:</b> <span id="tdFetchName" style="color:#fff;">--</span> (📞 <span id="tdFetchPhone">--</span>)<br>
+        🎯 <b>Original Lead Model:</b> <span id="tdFetchLeadModel" style="color:var(--gold);">--</span>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Customer Name *</label>
+          <input type="text" class="fc" id="tdCustName" required>
+        </div>
+        <div class="fg">
+          <label>Phone Number *</label>
+          <input type="tel" class="fc" id="tdCustPhone" maxlength="10" required>
+        </div>
+      </div>
+
+      <!-- ALLOW CUSTOMER TO REQUEST DIFFERENT SEGMENT / VEHICLE -->
+      <div class="fg">
+        <label>Test Drive के लिए गाड़ी / Segment चुनें (चाहे Lead किसी भी गाड़ी में हो) *</label>
+        <select class="fc" id="tdTargetVehicle" style="border-color:var(--cyan);font-weight:800;" required>
+          <optgroup label="Personal SUVs">
+            <option value="Thar Roxx AX7L Diesel AT">Thar Roxx AX7L Diesel AT</option>
+            <option value="Thar 4x4 Hard Top Diesel">Thar 4x4 Hard Top Diesel</option>
+            <option value="Scorpio-N Z8 Diesel 4WD">Scorpio-N Z8 Diesel 4WD</option>
+            <option value="Scorpio Classic S11">Scorpio Classic S11</option>
+            <option value="XUV700 AX7 Luxury Diesel">XUV700 AX7 Luxury Diesel</option>
+            <option value="Bolero Neo N10">Bolero Neo N10</option>
+          </optgroup>
+          <optgroup label="Commercial Vehicles">
+            <option value="Bolero Camper 4WD (Commercial)">Bolero Camper 4WD (Commercial)</option>
+            <option value="Bolero Maxi Truck Plus">Bolero Maxi Truck Plus</option>
+          </optgroup>
+          <optgroup label="Electric Vehicles (EV)">
+            <option value="XUV400 EL Pro (EV)">XUV400 EL Pro (EV)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Test Drive Date *</label>
+          <input type="date" class="fc" id="tdDate" value="2026-12-02" required>
+        </div>
+        <div class="fg">
+          <label>Time Slot *</label>
+          <select class="fc" id="tdTimeSlot" required>
+            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+            <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+            <option value="04:30 PM - 05:30 PM">04:30 PM - 05:30 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Test Drive Location (कहाँ लेनी है?) *</label>
+        <select class="fc" id="tdLocation" required>
+          <option value="Showroom Premises (शोरूम पर)">Showroom Premises (शोरूम पर)</option>
+          <option value="Customer Home (ग्राहक के घर पर)">Customer Home (ग्राहक के घर पर)</option>
+          <option value="Customer Office (ग्राहक के ऑफिस पर)">Customer Office (ग्राहक के ऑफिस पर)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-green" style="width:100%;padding:12px;">
+        📩 Manager को Approval हेतु भेजें (Request Test Drive)
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL: APPLY FOR LEAVE (छुट्टी का आवेदन)               -->
+<!-- ======================================================= -->
+<div class="modal-ov" id="modApplyLeave">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--gold)">🏖️ छुट्टी का आवेदन (Leave Application)</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modApplyLeave')">&times;</button>
+    </div>
+    <form onsubmit="handleLeaveSubmit(event)">
+      <div class="fg">
+        <label>छुट्टी का प्रकार (Leave Type) *</label>
+        <select class="fc" id="leaveType" required>
+          <option value="Casual Leave (आकस्मिक अवकाश)">Casual Leave (आकस्मिक अवकाश)</option>
+          <option value="Medical Leave (चिकित्सा अवकाश)">Medical Leave (चिकित्सा अवकाश)</option>
+          <option value="Emergency Leave (अत्यावश्यक)">Emergency Leave (अत्यावश्यक)</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="fg">
+          <label>कब से (From Date) *</label>
+          <input type="date" class="fc" id="leaveFrom" value="2026-12-03" required>
+        </div>
+        <div class="fg">
+          <label>कब तक (To Date) *</label>
+          <input type="date" class="fc" id="leaveTo" value="2026-12-04" required>
+        </div>
+      </div>
+      <div class="fg">
+        <label>छुट्टी का कारण (Reason) *</label>
+        <input type="text" class="fc" id="leaveReason" placeholder="कारण लिखें..." required>
+      </div>
+      <button type="submit" class="btn btn-gold" style="width:100%;padding:11px;">
+        📩 Branch &amp; Head Manager को भेजें
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL: APPLY FOR ADVANCE SALARY (एडवांस वेतन)           -->
+<!-- ======================================================= -->
+<div class="modal-ov" id="modApplyAdvance">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">💵 एडवांस वेतन आवेदन (Salary Advance)</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modApplyAdvance')">&times;</button>
+    </div>
+    <form onsubmit="handleAdvanceSubmit(event)">
+      <div class="fg">
+        <label>एडवांस राशि (₹) *</label>
+        <input type="number" class="fc" id="advAmount" value="5000" min="500" required>
+      </div>
+      <div class="fg">
+        <label>एडवांस लेने का कारण *</label>
+        <input type="text" class="fc" id="advReason" placeholder="उदा. पारिवारिक चिकित्सा / घरेलू खर्च" required>
+      </div>
+      <div class="fg">
+        <label>वेतन से कटौती चक्र (Repayment Cycle)</label>
+        <select class="fc" id="advRepay">
+          <option value="अगले 1 महीने के वेतन से">अगले 1 महीने के वेतन से (Next Month Salary)</option>
+          <option value="2 किस्तों में (50%-50%)">2 किस्तों में (50%-50%)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-cyan" style="width:100%;padding:11px;">
+        📩 Manager को Approval हेतु भेजें
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL: 5 BROTHER'S STYLE ATTENDANCE WITH LATE REASON    -->
+<!-- ======================================================= -->
+<div class="modal-ov" id="modSelfiePunch">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">🤳 Live Staff Selfie Punch</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modSelfiePunch')">&times;</button>
+    </div>
+
+    <form onsubmit="handlePunchSubmit(event)">
+      <!-- SIMULATED 5 BROTHER'S SELFIE CAMERA -->
+      <div class="cam-preview-box">
+        <div class="cam-live-dot"><div class="dot-blink"></div> LIVE GPS CAM</div>
+        <div style="font-size:38px;margin-bottom:4px;">🤳</div>
+        <div style="font-size:11.5px;color:var(--cyan);font-weight:800;">Selfie Camera Ready</div>
+        <div style="font-size:10px;color:#8fa0bf;">Face &amp; Geofence Verified</div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Employee Name</label>
+          <input type="text" class="fc" id="pncEmpName" readonly value="Amit Verma">
+        </div>
+        <div class="fg">
+          <label>Punch Time</label>
+          <input type="text" class="fc" id="pncTime" readonly style="color:var(--cyan);font-weight:800;">
+        </div>
+      </div>
+
+      <!-- MANDATORY LATE COMING BLOCK -->
+      <div id="lateReasonBox" style="background:#241208;border:1.5px solid #ff9900;border-radius:12px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:11.5px;color:#ffcc00;font-weight:900;margin-bottom:6px;">
+          ⚠️ आप 10:00 AM शिफ्ट समय से लेट हैं!
+        </div>
+        <div class="fg">
+          <label style="color:#ffd280;">Reason for Late Attendance (कारण अनिवार्य है) *</label>
+          <input type="text" class="fc" id="lateReasonInput" placeholder="कारण लिखें (जैसे ट्रैफिक / गाड़ी पंचर)" required>
+        </div>
+        <div class="fg" style="margin-bottom:0;">
+          <label style="color:#ffd280;">Are you informed about your late coming? / क्या आपने देर से आने की पूर्व सूचना दी थी? *</label>
+          <select class="fc" id="lateInformedInput" required>
+            <option value="Yes (हाँ, सूचना दी थी)">Yes (हाँ, पूर्व सूचना दी थी)</option>
+            <option value="No (नहीं, सूचना नहीं दी)">No (नहीं, पूर्व सूचना नहीं दी)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-green" style="width:100%;padding:12px;">
+        ✅ सेल्फी हाजिरी दर्ज करें (Telegram Alert)
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+
+<!-- READ-ONLY EMPLOYEE INSPECTOR MODAL (NON-EDITABLE / NO LEAVE OR ADVANCE APPLY) -->
+<div class="modal-ov" id="modEmployeeInspector">
+  <div class="modal-box" style="border-color:var(--gold);">
+    <div class="modal-top">
+      <h3 style="color:var(--gold)">🔒 Employee View-Only Inspector (Read Only)</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modEmployeeInspector')">&times;</button>
+    </div>
+
+    <div class="fg">
+      <label>कर्मचारी चुनें (Select Employee to Inspect — Read Only):</label>
+      <select class="fc" id="inspStaffSelect" onchange="renderEmployeeReadOnlyView()"></select>
+    </div>
+
+    <div style="background:#261208;border:1px solid #ff9900;border-radius:8px;padding:8px 10px;font-size:11px;color:#ffd280;margin-bottom:10px;">
+      🔒 <b>Strict Read-Only Mode:</b> यहाँ केवल कर्मचारी का डेटा (Pending Follow-ups, Bookings, Attendance, Target) देखा जा सकता है। Leave/Advance अप्लाई या पोर्टल एडिट करना यहाँ लॉक है।
+    </div>
+
+    <div id="inspEmployeeSnapshot"></div>
+  </div>
+</div>
+
+<!-- MODAL: MANAGER CREATE / EDIT STAFF ID                   -->
+<!-- ======================================================= -->
+<div class="modal-ov" id="modCreateStaff">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 style="color:var(--cyan)">👥 Create / Edit Staff Member</h3>
+      <button type="button" class="x-btn" onclick="closeModal('modCreateStaff')">&times;</button>
+    </div>
+
+    <form onsubmit="handleSaveStaffSubmit(event)">
+      <input type="hidden" id="csOldEmpId">
+      <div class="row-2">
+        <div class="fg">
+          <label>Employee ID Code *</label>
+          <input type="text" class="fc" id="csEmpId" placeholder="उदा. EMP-U09" required>
+        </div>
+        <div class="fg">
+          <label>Full Name *</label>
+          <input type="text" class="fc" id="csName" placeholder="कर्मचारी का नाम" required>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Role / Designation *</label>
+          <select class="fc" id="csRole" required>
+            <option value="Field Sales Exec (FSC-1)">Field Sales Exec (FSC-1)</option>
+            <option value="Field Sales Exec (FSC-2)">Field Sales Exec (FSC-2)</option>
+            <option value="Field Sales Exec (FSC-3)">Field Sales Exec (FSC-3)</option>
+            <option value="Field Sales Exec (FSC-4)">Field Sales Exec (FSC-4)</option>
+            <option value="Team Leader (TL)">Team Leader (TL)</option>
+            <option value="Receptionist">Receptionist</option>
+            <option value="Peon / Office Boy">Peon / Office Boy</option>
+            <option value="Driver / Logistics">Driver / Logistics</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Basic Salary (₹) *</label>
+          <input type="number" class="fc" id="csSalary" value="18000" required>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Mobile Number *</label>
+          <input type="tel" class="fc" id="csPhone" maxlength="10" placeholder="10 अंक मोबाइल" required>
+        </div>
+        <div class="fg">
+          <label>Car Sales Target (Units)</label>
+          <input type="number" class="fc" id="csTarget" value="4">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-cyan" style="width:100%;padding:11px;margin-top:6px;">
+        💾 Staff ID सुरक्षित करें
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// DATA REPOSITORY WITH RECOVERY & PERSISTENCE
+// =========================================================
+const APP_BRANCH_DIRECTORY = {
+  "EMP-U": { branch: "Unnao Main Hub", branchCode: "BR-UNN-01", manager: "Rajendra Sharma (Hub Manager)" },
+  "EMP-S": { branch: "Safipur Branch", branchCode: "BR-SAF-02", manager: "Satish Mishra (Branch Manager)" },
+  "EMP-B": { branch: "Bangarmau Branch", branchCode: "BR-BNG-03", manager: "Virendra Dixit (Branch Manager)" },
+  "EMP-P": { branch: "Purwa Branch", branchCode: "BR-PUR-04", manager: "Rameshwar Singh (Branch Manager)" },
+  "EMP-K": { branch: "Shuklaganj Branch", branchCode: "BR-SHK-05", manager: "Akhilesh Trivedi (Branch Manager)" }
+};
+
+let currentLoggedInRole = "staff"; // 'staff' or 'manager'
+let currentLoggedInStaff = {
+  id: "EMP-U02",
+  name: "Amit Verma",
+  role: "Field Sales Exec (FSC-1)",
+  branch: "Unnao Main Hub",
+  branchCode: "BR-UNN-01",
+  manager: "Rajendra Sharma (Hub Manager)",
+  targetCars: 4,
+  soldCars: 3,
+  accVal: 54000,
+  rsa: 3,
+  ew: 2
+};
+
+let currentManagerBranch = "Unnao Main Hub";
+
+// ALL DATA COLLECTIONS (STORED IN LOCALSTORAGE FOR PERSISTENCE)
+let CRM_LEADS = [
+  { id: "LD-101", fscId: "EMP-U02", fscName: "Amit Verma", name: "Kuldeep Shukla", phone: "9839011122", model: "Bolero Neo N10", stage: "Pending Today", intent: "Test Drive Wanted", nextDate: "2026-12-01", remark: "कस्टमर थार की टेस्ट ड्राइव मांग रहे हैं" },
+  { id: "LD-102", fscId: "EMP-U02", fscName: "Amit Verma", name: "Anurag Tripathi", phone: "9876543210", model: "Scorpio-N Z8", stage: "Hot Follow-Up", intent: "Booking Soon", nextDate: "2026-12-02", remark: "फाइनल कोटेशन दिया, शनिवार को टोकन" },
+  { id: "LD-103", fscId: "EMP-U03", fscName: "Rohit Singh", name: "Satyam Singh", phone: "9451234455", model: "Thar Roxx", stage: "Pending Today", intent: "Quotation", nextDate: "2026-12-01", remark: "एक्सचेंज ऑफर भेजना है" },
+  { id: "LD-104", fscId: "EMP-U02", fscName: "Amit Verma", name: "Mahesh Pal", phone: "8400112233", model: "Bolero Camper", stage: "Converted / Booked", intent: "Loan Done", nextDate: "2026-12-05", remark: "25,000 देकर बुकिंग पूरी" }
+];
+
+let CAR_BOOKINGS = [
+  { id: "BK-2611-01", fscId: "EMP-U02", fscName: "Amit Verma", name: "Anurag Tripathi", phone: "9876543210", model: "Scorpio-N Z8 Diesel", amt: 21000, date: "2026-11-28", delDate: "2026-12-10", status: "Allotted" },
+  { id: "BK-2611-03", fscId: "EMP-U02", fscName: "Amit Verma", name: "Pankaj Awasthi", phone: "9123456789", model: "Bolero Camper 4WD", amt: 25000, date: "2026-11-30", delDate: "2026-12-05", status: "Ready" }
+];
+
+let MANAGER_APPROVALS = [
+  { id: "APP-TD-01", type: "Test Drive", applicant: "Amit Verma (EMP-U02)", customer: "Kuldeep Shukla", phone: "9839011122", requestedVehicle: "Thar Roxx AX7L Diesel AT", origModel: "Bolero Neo N10", date: "2026-12-02", slot: "11:00 AM - 12:00 PM", location: "Customer Home (सफीपुर रोड)", status: "Pending" },
+  { id: "APP-LV-01", type: "Leave", applicant: "Vikas Yadav (EMP-U04)", details: "Medical Leave (2 दिन)", dates: "03/12/2026 to 04/12/2026", reason: "पारिवारिक मेडिकल कार्य", status: "Pending" },
+  { id: "APP-AD-01", type: "Salary Advance", applicant: "Rohit Singh (EMP-U03)", details: "Advance ₹5,000", reason: "घरेलू आवश्यकता", status: "Pending" }
+];
+
+let STAFF_REGISTRY = {
+  "Unnao Main Hub": [
+    { id: "EMP-U01", name: "Rajendra Sharma", role: "Team Leader (TL)", salary: 32000, phone: "9839000001", target: 0, sold: 0 },
+    { id: "EMP-U02", name: "Amit Verma", role: "Field Sales Exec (FSC-1)", salary: 18000, phone: "9839000002", target: 4, sold: 3 },
+    { id: "EMP-U03", name: "Rohit Singh", role: "Field Sales Exec (FSC-2)", salary: 18000, phone: "9839000003", target: 4, sold: 2 },
+    { id: "EMP-U04", name: "Vikas Yadav", role: "Field Sales Exec (FSC-3)", salary: 18000, phone: "9839000004", target: 4, sold: 2 },
+    { id: "EMP-U05", name: "Suresh Tiwari", role: "Field Sales Exec (FSC-4)", salary: 18000, phone: "9839000005", target: 4, sold: 4 },
+    { id: "EMP-U06", name: "Neha Shukla", role: "Receptionist", salary: 14000, phone: "9839000006", target: 0, sold: 0 },
+    { id: "EMP-U07", name: "Ramesh Chamar", role: "Peon / Office Boy", salary: 10000, phone: "9839000007", target: 0, sold: 0 },
+    { id: "EMP-U08", name: "Kallu Driver", role: "Driver / Logistics", salary: 13000, phone: "9839000008", target: 0, sold: 0 }
+  ],
+  "Safipur Branch": [
+    { id: "EMP-S01", name: "Satish Mishra", role: "Branch Manager", salary: 30000, phone: "9450000001", target: 0, sold: 0 },
+    { id: "EMP-S02", name: "Pradeep Pal", role: "Field Sales Exec (FSC-1)", salary: 17000, phone: "9450000002", target: 4, sold: 2 }
+  ]
+};
+
+// =========================================================
+// 1. SMART LOGIN & AUTO BRANCH DETECTION
+// =========================================================
+function selectLoginRole(role) {
+  currentLoggedInRole = role;
+  document.getElementById("btnRoleStaff").className = "btn " + (role === "staff" ? "btn-cyan" : "btn-outline");
+  document.getElementById("btnRoleManager").className = "btn " + (role === "manager" ? "btn-cyan" : "btn-outline");
+  detectBranchAndManagerFromCode();
+}
+
+function detectBranchAndManagerFromCode() {
+  var code = (document.getElementById("loginEmpCodeInput").value || "").trim().toUpperCase();
+  var box = document.getElementById("autoBranchDetectBox");
+  var detectedInput = document.getElementById("loginDetectedBranch");
+
+  var prefix = code.slice(0, 5); // e.g. EMP-U or EMP-S
+  var info = APP_BRANCH_DIRECTORY[prefix];
+
+  if (info) {
+    box.style.display = "block";
+    document.getElementById("dtBranchName").textContent = info.branch;
+    document.getElementById("dtBranchCode").textContent = info.branchCode;
+    document.getElementById("dtManagerName").textContent = info.manager;
+    detectedInput.value = info.branch;
+  } else {
+    box.style.display = "none";
+    detectedInput.value = "Unnao Main Hub";
+  }
+}
+
+function executeLogin() {
+  var code = (document.getElementById("loginEmpCodeInput").value || "").trim().toUpperCase();
+  if (currentLoggedInRole === "staff") {
+    if (!code) { alert("कृपया अपना Employee Code दर्ज करें (उदा. EMP-U02)"); return; }
+
+    var prefix = code.slice(0, 5);
+    var branchInfo = APP_BRANCH_DIRECTORY[prefix] || APP_BRANCH_DIRECTORY["EMP-U"];
+    currentLoggedInStaff.id = code;
+    currentLoggedInStaff.branch = branchInfo.branch;
+    currentLoggedInStaff.branchCode = branchInfo.branchCode;
+    currentLoggedInStaff.manager = branchInfo.manager;
+
+    document.getElementById("screenLogin").classList.add("hidden");
+    document.getElementById("screenManager").classList.add("hidden");
+    document.getElementById("screenStaff").classList.remove("hidden");
+
+    document.getElementById("topActiveBranchLabel").textContent = branchInfo.branch;
+    document.getElementById("topRoleBadge").textContent = "Staff (" + code + ")";
+    document.getElementById("staffProfileName").textContent = currentLoggedInStaff.name;
+    document.getElementById("staffProfileId").textContent = code;
+    document.getElementById("staffProfileBranch").textContent = branchInfo.branch;
+
+    renderStaffPersonalLeads();
+    renderStaffPersonalBookings();
+  } else {
+    document.getElementById("screenLogin").classList.add("hidden");
+    document.getElementById("screenStaff").classList.add("hidden");
+    document.getElementById("screenManager").classList.remove("hidden");
+
+    document.getElementById("topActiveBranchLabel").textContent = currentManagerBranch;
+    document.getElementById("topRoleBadge").textContent = "Branch Manager";
+    renderManagerDashboard();
+  }
+}
+
+function logoutSession() {
+  document.getElementById("screenStaff").classList.add("hidden");
+  document.getElementById("screenManager").classList.add("hidden");
+  document.getElementById("screenLogin").classList.remove("hidden");
+  document.getElementById("topRoleBadge").textContent = "Logged Out";
+}
+
+// =========================================================
+// 2. STAFF WORKSPACE (PERSONAL FOLLOW-UPS & BOOKINGS)
+// =========================================================
+function renderStaffPersonalLeads() {
+  var q = (document.getElementById("staffLeadSearch").value || "").trim().toLowerCase();
+  var container = document.getElementById("staffLeadsList");
+  container.innerHTML = "";
+
+  // FILTER ONLY CURRENT STAFF'S OWN LEADS
+  var myLeads = CRM_LEADS.filter(function(ld) {
+    if (ld.fscId !== currentLoggedInStaff.id) return false;
+    if (q && !ld.name.toLowerCase().includes(q) && !ld.phone.includes(q)) return false;
+    return true;
+  });
+
+  if (myLeads.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:16px;">आपकी कोई पेंडिंग लीड नहीं मिली। नई लीड जोड़ें।</div>';
+    return;
+  }
+
+  myLeads.forEach(function(ld) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+
+    var tagClass = "tag-pending";
+    if (ld.stage === "Hot Follow-Up") tagClass = "tag-hot";
+    if (ld.stage === "Converted / Booked") tagClass = "tag-booked";
+
+    card.innerHTML = `
+      <div class="item-top">
+        <div class="item-title">👤 ${ld.name} <span style="color:var(--gold)">(${ld.model})</span></div>
+        <span class="tag ${tagClass}">${ld.stage}</span>
+      </div>
+      <div style="font-size:11.5px;color:#aaa;">
+        📞 <b>+91 ${ld.phone}</b> | 🎯 Intent: <b>${ld.intent}</b><br>
+        📅 Next Call: <b style="color:var(--gold)">${ld.nextDate}</b> | 📝 ${ld.remark}
+      </div>
+      <div class="action-row">
+        <a class="act-btn ab-call" href="tel:${ld.phone}">📞 Call</a>
+        <a class="act-btn ab-wa" target="_blank" href="https://wa.me/91${ld.phone}?text=नमस्ते ${encodeURIComponent(ld.name)} जी, महिंद्रा शोरूम से ${encodeURIComponent(currentLoggedInStaff.name)} संपर्क कर रहा हूँ।">💬 WA</a>
+        <button type="button" class="act-btn ab-td" onclick="openTestDriveForLead('${ld.id}')">🚘 Book Test Drive</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderStaffPersonalBookings() {
+  var container = document.getElementById("staffBookingsList");
+  container.innerHTML = "";
+
+  var myBooks = CAR_BOOKINGS.filter(x => x.fscId === currentLoggedInStaff.id);
+  if (myBooks.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#666;padding:14px;">इस महीने अभी कोई बुकिंग नहीं है।</div>';
+    return;
+  }
+
+  myBooks.forEach(function(b) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="item-top">
+        <div class="item-title">🚘 ${b.model}</div>
+        <span class="tag tag-booked">${b.status}</span>
+      </div>
+      <div style="font-size:11.5px;color:#aaa;">
+        👤 Customer: <b>${b.name}</b> (📞 ${b.phone})<br>
+        💰 Booking Token: <b style="color:var(--green)">₹${Number(b.amt).toLocaleString('en-IN')}</b> | Delivery: <b>${b.delDate}</b>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// =========================================================
+// 3. REQUIRED TEST DRIVE (AUTO-FETCH & DIFFERENT SEGMENT)
+// =========================================================
+function openTestDriveForLead(leadId) {
+  var ld = CRM_LEADS.find(x => x.id === leadId);
+  if (ld) {
+    document.getElementById("tdCustomerSearch").value = ld.name;
+    autoFetchLeadForTestDrive();
+  }
+  openModal("modRequiredTestDrive");
+}
+
+function autoFetchLeadForTestDrive() {
+  var q = (document.getElementById("tdCustomerSearch").value || "").trim().toLowerCase();
+  var banner = document.getElementById("tdAutoFetchBanner");
+  if (!q) { banner.style.display = "none"; return; }
+
+  var matched = CRM_LEADS.find(x => x.name.toLowerCase().includes(q) || x.phone.includes(q));
+  if (matched) {
+    banner.style.display = "block";
+    document.getElementById("tdFetchName").textContent = matched.name;
+    document.getElementById("tdFetchPhone").textContent = matched.phone;
+    document.getElementById("tdFetchLeadModel").textContent = matched.model;
+    document.getElementById("tdCustName").value = matched.name;
+    document.getElementById("tdCustPhone").value = matched.phone;
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+function handleTestDriveSubmit(e) {
+  e.preventDefault();
+  var custName = document.getElementById("tdCustName").value.trim();
+  var custPhone = document.getElementById("tdCustPhone").value.trim();
+  var targetVehicle = document.getElementById("tdTargetVehicle").value;
+  var origModel = document.getElementById("tdFetchLeadModel").textContent || "Inquiry Model";
+  var tdDate = document.getElementById("tdDate").value;
+  var slot = document.getElementById("tdTimeSlot").value;
+  var loc = document.getElementById("tdLocation").value;
+
+  var newReq = {
+    id: "APP-TD-" + Math.floor(10 + Math.random() * 90),
+    type: "Test Drive",
+    applicant: currentLoggedInStaff.name + " (" + currentLoggedInStaff.id + ")",
+    customer: custName,
+    phone: custPhone,
+    requestedVehicle: targetVehicle,
+    origModel: origModel,
+    date: tdDate,
+    slot: slot,
+    location: loc,
+    status: "Pending"
+  };
+
+  MANAGER_APPROVALS.unshift(newReq);
+  alert(`✅ Test Drive Request Manager को भेज दी गई है!\n\nCustomer: ${custName}\nVehicle: ${targetVehicle}\nSlot: ${tdDate} (${slot})\n\nजैसे ही Manager अप्रूव करेंगे, आपको ड्राइवर विवरण मिलेगा और Customer को WhatsApp कन्फर्मेशन जाएगा।`);
+  closeModal("modRequiredTestDrive");
+}
+
+// =========================================================
+// 4. MANAGER HUB & APPROVAL QUEUE (TEST DRIVE / LEAVE / ADVANCE)
+// =========================================================
+
+function submitBranchSelection() {
+  onManagerBranchSwitch();
+  var bData = DEALERSHIP_BRANCHES[currentManagerBranch] || DEALERSHIP_BRANCHES["Unnao Main Hub"];
+  var staffCnt = (bData.staff || []).length;
+  var bookCnt = (bData.bookings || []).length;
+  var pendCnt = (CRM_LEADS || []).filter(function(x){ return x.stage === "Pending Today"; }).length;
+  var banner = document.getElementById("branchSubmittedBanner");
+  if (banner) {
+    banner.style.display = "block";
+    banner.innerHTML = "✅ <b>" + currentManagerBranch + "</b> डेटा लोड हो गया — कुल स्टाफ: <b>" + staffCnt + "</b> | बुकिंग्स: <b>" + bookCnt + "</b> | Pending Follow-ups: <b>" + pendCnt + "</b>";
+  }
+}
+
+function openEmployeeInspectorModal() {
+  var bData = DEALERSHIP_BRANCHES[currentManagerBranch] || DEALERSHIP_BRANCHES["Unnao Main Hub"];
+  var sel = document.getElementById("inspStaffSelect");
+  if (!sel) return;
+  sel.innerHTML = "";
+  (bData.staff || []).forEach(function(s) {
+    var opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.name + " (" + s.id + " · " + s.role + ")";
+    sel.appendChild(opt);
+  });
+  renderEmployeeReadOnlyView();
+  openModal("modEmployeeInspector");
+}
+
+function renderEmployeeReadOnlyView() {
+  var bData = DEALERSHIP_BRANCHES[currentManagerBranch] || DEALERSHIP_BRANCHES["Unnao Main Hub"];
+  var empId = document.getElementById("inspStaffSelect") ? document.getElementById("inspStaffSelect").value : "";
+  var emp = (bData.staff || []).find(function(x){ return x.id === empId; });
+  var box = document.getElementById("inspEmployeeSnapshot");
+  if (!box || !emp) return;
+
+  var empPendingLeads = CRM_LEADS.filter(function(ld){ return ld.fscId === emp.id && ld.stage === "Pending Today"; });
+  var empAllLeads = CRM_LEADS.filter(function(ld){ return ld.fscId === emp.id; });
+  var empBookings = CAR_BOOKINGS.filter(function(bk){ return bk.fscId === emp.id; });
+  var attRec = (bData.attendanceToday && bData.attendanceToday[emp.id]) || { status: "Present", time: "09:55 AM", isLate: false };
+
+  var leadHtml = empPendingLeads.length
+    ? empPendingLeads.map(function(l){ return "<div style='padding:4px 0;border-bottom:1px dotted #233054;'>• <b>" + l.name + "</b> (" + l.model + ") — " + l.remark + " [" + l.nextDate + "]</div>"; }).join("")
+    : "<div style='color:#8e9dbd;'>कोई Pending Follow-up नहीं।</div>";
+
+  var bookHtml = empBookings.length
+    ? empBookings.map(function(b){ return "<div style='padding:4px 0;border-bottom:1px dotted #233054;'>• <b>" + b.model + "</b> — " + b.name + " (₹" + Number(b.amt || 0).toLocaleString("en-IN") + ", Del: " + b.delDate + ")</div>"; }).join("")
+    : "<div style='color:#8e9dbd;'>कोई Booking नहीं।</div>";
+
+  box.innerHTML =
+    "<div class='item-card' style='border-color:var(--cyan);'>" +
+      "<div class='item-top'><span class='item-title'>" + emp.name + " (" + emp.id + ")</span><span class='tag tag-td'>READ ONLY</span></div>" +
+      "<div>Role: <b>" + emp.role + "</b> | Branch: <b>" + currentManagerBranch + "</b></div>" +
+      "<div>Attendance: <b>" + attRec.status + " (" + attRec.time + ")</b> | Target: <b>" + (emp.sold || 0) + "/" + (emp.target || 4) + " Cars</b></div>" +
+    "</div>" +
+    "<div class='item-card'>" +
+      "<div style='color:var(--gold);font-weight:800;margin-bottom:4px;'>🚨 Pending Follow-Ups (" + empPendingLeads.length + " / Total " + empAllLeads.length + "):</div>" +
+      leadHtml +
+    "</div>" +
+    "<div class='item-card'>" +
+      "<div style='color:var(--green);font-weight:800;margin-bottom:4px;'>🚘 Bookings (" + empBookings.length + "):</div>" +
+      bookHtml +
+    "</div>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;'>" +
+      "<button type='button' class='btn btn-outline' disabled style='opacity:0.45;cursor:not-allowed;'>🔒 Leave Apply Locked</button>" +
+      "<button type='button' class='btn btn-outline' disabled style='opacity:0.45;cursor:not-allowed;'>🔒 Edit / Advance Locked</button>" +
+    "</div>";
+}
+
+function onManagerBranchSwitch() {
+  currentManagerBranch = document.getElementById("mgrBranchDropdown").value;
+  document.getElementById("topActiveBranchLabel").textContent = currentManagerBranch;
+  renderManagerDashboard();
+}
+
+function renderManagerDashboard() {
+  renderApprovalQueue();
+  renderManagerStaffDirectory();
+  renderManagerAttendance();
+}
+
+function renderApprovalQueue() {
+  var container = document.getElementById("mgrApprovalList");
+  container.innerHTML = "";
+
+  var pending = MANAGER_APPROVALS.filter(x => x.status === "Pending");
+  document.getElementById("mgrApprovalBadge").textContent = pending.length + " Action Required";
+
+  if (pending.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#00e676;padding:12px;font-size:12px;">✅ कोई पेंडिंग अप्रूवल नहीं है। सभी अनुरोध स्वीकृत हैं।</div>';
+    return;
+  }
+
+  pending.forEach(function(item) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+
+    if (item.type === "Test Drive") {
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-title">🚘 Test Drive: ${item.requestedVehicle}</div>
+          <span class="tag tag-td">Test Drive Req</span>
+        </div>
+        <div style="font-size:11.5px;color:#aaa;">
+          👤 Customer: <b>${item.customer}</b> (📞 ${item.phone})<br>
+          👨‍💼 FSC Applicant: <b>${item.applicant}</b> | Lead: ${item.origModel}<br>
+          📅 Date &amp; Slot: <b style="color:var(--gold)">${item.date} (${item.slot})</b><br>
+          📍 Location: <b>${item.location}</b>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-green btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Approved')">✅ Approve &amp; Assign Driver</button>
+          <button type="button" class="btn btn-red btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Rejected')">❌ Reject</button>
+        </div>
+      `;
+    } else if (item.type === "Leave") {
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-title">🏖️ Leave Application: ${item.details}</div>
+          <span class="tag tag-pending">Leave Req</span>
+        </div>
+        <div style="font-size:11.5px;color:#aaa;">
+          👤 Staff: <b>${item.applicant}</b><br>
+          📅 Dates: <b>${item.dates}</b> | Reason: <b>${item.reason}</b>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-green btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Approved')">✅ Approve Leave</button>
+          <button type="button" class="btn btn-red btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Rejected')">❌ Reject</button>
+        </div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-title">💵 Advance Salary: ${item.details}</div>
+          <span class="tag tag-hot">Salary Advance</span>
+        </div>
+        <div style="font-size:11.5px;color:#aaa;">
+          👤 Staff: <b>${item.applicant}</b><br>
+          📝 Reason: <b>${item.reason}</b>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-green btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Approved')">✅ Approve Advance</button>
+          <button type="button" class="btn btn-red btn-mini" style="flex:1;" onclick="decideApproval('${item.id}', 'Rejected')">❌ Reject</button>
+        </div>
+      `;
+    }
+    container.appendChild(card);
+  });
+}
+
+function decideApproval(appId, decision) {
+  var item = MANAGER_APPROVALS.find(x => x.id === appId);
+  if (!item) return;
+
+  item.status = decision;
+
+  if (item.type === "Test Drive") {
+    if (decision === "Approved") {
+      var driverName = "Kallu Driver (Logistics - 9839000008)";
+      alert(`✅ [TEST DRIVE APPROVED]\n\nFSC ${item.applicant} को सूचना भेजी गई:\n"Your test drive request for ${item.customer} (${item.requestedVehicle}) has been APPROVED. Assigned Driver: ${driverName}"`);
+      // Send WhatsApp confirmation to Customer
+      var msg = `नमस्ते ${item.customer} जी,\nमहिंद्रा शोरूम से आपकी ${item.requestedVehicle} की Test Drive तारीख ${item.date} (${item.slot}) के लिए स्वीकृत (Confirmed) हो गई है। हमारे प्रतिनिधि समय पर उपस्थित रहेंगे। धन्यवाद!`;
+      window.open(`https://wa.me/91${item.phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    } else {
+      alert(`❌ Test Drive request rejected for ${item.customer}.`);
+    }
+  } else {
+    alert(`✅ ${item.type} application for ${item.applicant} has been ${decision}.`);
+  }
+
+  renderApprovalQueue();
+}
+
+// =========================================================
+// 5. MANAGER CREATE / EDIT STAFF MEMBER ID
+// =========================================================
+function renderManagerStaffDirectory() {
+  var container = document.getElementById("mgrStaffDirectory");
+  container.innerHTML = "";
+
+  var staffList = STAFF_REGISTRY[currentManagerBranch] || [];
+  staffList.forEach(function(s) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="item-top">
+        <div class="item-title">${s.name} <span style="font-size:11px;color:var(--cyan)">(${s.id})</span></div>
+        <button type="button" class="btn btn-outline btn-mini" onclick="openEditStaffModal('${s.id}')">✏️ Edit ID</button>
+      </div>
+      <div style="font-size:11.5px;color:#aaa;">
+        Role: <b>${s.role}</b> | Salary: <b>₹${s.salary.toLocaleString('en-IN')}</b> | Target: <b>${s.target} Cars</b>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function openCreateStaffModal() {
+  document.getElementById("csOldEmpId").value = "";
+  document.getElementById("csEmpId").value = "EMP-" + currentManagerBranch.slice(0, 1).toUpperCase() + "0" + (STAFF_REGISTRY[currentManagerBranch].length + 1);
+  document.getElementById("csName").value = "";
+  document.getElementById("csSalary").value = "18000";
+  document.getElementById("csPhone").value = "";
+  openModal("modCreateStaff");
+}
+
+function openEditStaffModal(empId) {
+  var staff = (STAFF_REGISTRY[currentManagerBranch] || []).find(x => x.id === empId);
+  if (!staff) return;
+  document.getElementById("csOldEmpId").value = staff.id;
+  document.getElementById("csEmpId").value = staff.id;
+  document.getElementById("csName").value = staff.name;
+  document.getElementById("csRole").value = staff.role;
+  document.getElementById("csSalary").value = staff.salary;
+  document.getElementById("csPhone").value = staff.phone || "";
+  document.getElementById("csTarget").value = staff.target || 0;
+  openModal("modCreateStaff");
+}
+
+function handleSaveStaffSubmit(e) {
+  e.preventDefault();
+  var oldId = document.getElementById("csOldEmpId").value;
+  var newId = document.getElementById("csEmpId").value.trim().toUpperCase();
+  var name = document.getElementById("csName").value.trim();
+  var role = document.getElementById("csRole").value;
+  var salary = Number(document.getElementById("csSalary").value || 18000);
+  var phone = document.getElementById("csPhone").value.trim();
+  var target = Number(document.getElementById("csTarget").value || 0);
+
+  var list = STAFF_REGISTRY[currentManagerBranch];
+  if (oldId) {
+    var s = list.find(x => x.id === oldId);
+    if (s) {
+      s.id = newId; s.name = name; s.role = role; s.salary = salary; s.phone = phone; s.target = target;
+    }
+  } else {
+    list.push({ id: newId, name: name, role: role, salary: salary, phone: phone, target: target, sold: 0 });
+  }
+
+  alert("✅ Staff Member ID सुरक्षित हो गया!");
+  closeModal("modCreateStaff");
+  renderManagerStaffDirectory();
+}
+
+// =========================================================
+// 6. 5 BROTHER'S ATTENDANCE ENGINE WITH TELEGRAM
+// =========================================================
+function openSelfiePunchModal() {
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById("pncTime").value = timeStr;
+  document.getElementById("pncEmpName").value = currentLoggedInStaff.name;
+
+  // After 10:00 AM is late
+  var isLate = now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() > 5);
+  document.getElementById("lateReasonBox").style.display = isLate ? "block" : "none";
+  document.getElementById("lateReasonInput").required = isLate;
+
+  openModal("modSelfiePunch");
+}
+
+function handlePunchSubmit(e) {
+  e.preventDefault();
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  var isLate = document.getElementById("lateReasonBox").style.display !== "none";
+  var reason = isLate ? document.getElementById("lateReasonInput").value.trim() : "-";
+  var informed = isLate ? document.getElementById("lateInformedInput").value : "Yes";
+
+  // TELEGRAM NOTIFICATION DISPATCH (5 Brother's Architecture)
+  var alertMsg = `🤳 *[MAHINDRA STAFF ATTENDANCE PUNCH]*\n\n🏢 *Branch:* ${currentLoggedInStaff.branch}\n👤 *Staff:* ${currentLoggedInStaff.name} (${currentLoggedInStaff.id})\n⏰ *Punch Time:* ${timeStr}\n📸 *GPS Selfie:* Verified ✅\n${isLate ? "⚠️ *Late Reason:* " + reason + "\n🗣️ *Prior Informed:* " + informed : "✅ *Status:* On Time"}`;
+
+  alert(`📲 [TELEGRAM BOT WEBHOOK TRIGGERED]\n\n${alertMsg}`);
+  closeModal("modSelfiePunch");
+}
+
+function renderManagerAttendance() {
+  var container = document.getElementById("mgrAttendanceList");
+  container.innerHTML = "";
+  var staff = STAFF_REGISTRY[currentManagerBranch] || [];
+
+  staff.forEach(function(s, idx) {
+    var card = document.createElement("div");
+    card.className = "item-card";
+    var isLate = idx === 1;
+    card.innerHTML = `
+      <div class="item-top">
+        <div class="item-title">${s.name} <small style="color:var(--muted)">(${s.id})</small></div>
+        <span class="tag tag-booked">✅ Present (09:55 AM)</span>
+      </div>
+      <div style="font-size:11.5px;color:#aaa;">
+        Role: <b>${s.role}</b> | Selfie: <b>Verified GPS</b><br>
+        ${isLate ? '<span style="color:var(--red);font-weight:800;">⏰ Late: जाम में फंस गए | Informed: Yes</span>' : '<span style="color:var(--green)">On Time Punch</span>'}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// =========================================================
+// LEAVE & ADVANCE SALARY HANDLERS
+// =========================================================
+function handleLeaveSubmit(e) {
+  e.preventDefault();
+  var type = document.getElementById("leaveType").value;
+  var from = document.getElementById("leaveFrom").value;
+  var to = document.getElementById("leaveTo").value;
+  var reason = document.getElementById("leaveReason").value.trim();
+
+  MANAGER_APPROVALS.unshift({
+    id: "APP-LV-" + Math.floor(10 + Math.random() * 90),
+    type: "Leave",
+    applicant: currentLoggedInStaff.name + " (" + currentLoggedInStaff.id + ")",
+    details: type,
+    dates: from + " to " + to,
+    reason: reason,
+    status: "Pending"
+  });
+
+  alert("✅ आपकी छुट्टी का आवेदन Branch Manager और Head Office को भेज दिया गया है!");
+  closeModal("modApplyLeave");
+}
+
+function handleAdvanceSubmit(e) {
+  e.preventDefault();
+  var amt = document.getElementById("advAmount").value;
+  var reason = document.getElementById("advReason").value.trim();
+
+  MANAGER_APPROVALS.unshift({
+    id: "APP-AD-" + Math.floor(10 + Math.random() * 90),
+    type: "Salary Advance",
+    applicant: currentLoggedInStaff.name + " (" + currentLoggedInStaff.id + ")",
+    details: "Advance ₹" + Number(amt).toLocaleString('en-IN'),
+    reason: reason,
+    status: "Pending"
+  });
+
+  alert("✅ एडवांस वेतन आवेदन Branch Manager को भेज दिया गया है!");
+  closeModal("modApplyAdvance");
+}
+
+// BOTTOM NAV SWITCHER
+function switchBottomNav(target) {
+  ["Home", "Attend", "Td", "Book", "Profile"].forEach(function(k) {
+    var el = document.getElementById("bNav" + k);
+    if (el) el.classList.remove("active");
+  });
+
+  if (target === "home") {
+    document.getElementById("bNavHome").classList.add("active");
+  } else if (target === "attend") {
+    document.getElementById("bNavAttend").classList.add("active");
+    openSelfiePunchModal();
+  } else if (target === "testdrive") {
+    document.getElementById("bNavTd").classList.add("active");
+    openModal("modRequiredTestDrive");
+  } else if (target === "booking") {
+    document.getElementById("bNavBook").classList.add("active");
+    openModal("modNewBooking");
+  } else {
+    document.getElementById("bNavProfile").classList.add("active");
+    alert(`👤 [PROFILE OVERVIEW]\nName: ${currentLoggedInStaff.name}\nID: ${currentLoggedInStaff.id}\nBranch: ${currentLoggedInStaff.branch}\nManager: ${currentLoggedInStaff.manager}`);
+  }
+}
+
+// UTILITIES
+function openModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.add("open");
+}
+function closeModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("loginEmpCodeInput").value = "EMP-U02";
+  detectBranchAndManagerFromCode();
+  executeLogin(); // Load Staff Personal Workspace directly
+});
+</script>
+</body>
+</html>
