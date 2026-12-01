@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Universal ERP — Gym &amp; Car Dealership Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #060913;
+  --panel: #0d1324;
+  --card: #131c34;
+  --border: #233054;
+  --gold: #ffb800;
+  --cyan: #00d2ff;
+  --green: #00e676;
+  --purple: #b388ff;
+  --orange: #ff9100;
+  --red: #ff5252;
+  --text: #ffffff;
+  --muted: #8fa0bf;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px 12px 80px; max-width: 960px; margin: 0 auto; line-height: 1.45; }
+
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: linear-gradient(145deg, #162244, #090e1c); border: 1.5px solid var(--cyan);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+}
+.brand-title { font-size: 19px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+.brand-title span { color: var(--cyan); }
+.brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.badge-pill {
+  background: rgba(0, 210, 255, 0.14); border: 1px solid var(--cyan); color: var(--cyan);
+  padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800;
+}
+
+.btn {
+  border: 0; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-cyan { background: var(--cyan); color: #000; }
+.btn-gold { background: var(--gold); color: #000; }
+.btn-green { background: var(--green); color: #000; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-outline { background: #121b33; border: 1px solid var(--border); color: var(--text); }
+
+.panel {
+  background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
+  padding: 16px; margin-bottom: 16px;
+}
+.sec-hdr {
+  font-size: 14.5px; font-weight: 900; color: var(--gold); margin-bottom: 12px;
+  padding-bottom: 6px; border-bottom: 1px solid #1d294a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+
+.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.role-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 16px; cursor: pointer; transition: 0.15s;
+}
+.role-card:hover, .role-card.selected { border-color: var(--cyan); background: #182546; }
+.role-card h3 { font-size: 15px; color: var(--cyan); margin-bottom: 4px; }
+.role-card p { font-size: 11.5px; color: var(--muted); }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+@media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+
+.fg { margin-bottom: 12px; }
+.fg label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.fc {
+  width: 100%; background: #070b14; border: 1px solid var(--border); color: #fff;
+  padding: 10px 12px; border-radius: 10px; font-size: 13px; font-family: inherit; outline: none;
+}
+.fc:focus { border-color: var(--cyan); }
+
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.chip {
+  background: #090e1c; border: 1px solid var(--border); color: #dce6ff;
+  padding: 6px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi-box {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 12px; text-align: center;
+}
+.kpi-box.highlight { border-color: var(--gold); background: linear-gradient(145deg, #241c05, #10172b); }
+.kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+.kpi-val { font-size: 20px; font-weight: 900; margin: 4px 0; }
+.kpi-sub { font-size: 11px; color: #b7c6e3; }
+
+.chart-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.chart-box {
+  background: #ffffff; color: #111; border-radius: 14px; padding: 14px;
+  border: 2px solid var(--border); margin-bottom: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+th, td { padding: 8px 6px; border-bottom: 1px solid #1e2a4a; text-align: left; }
+th { color: var(--gold); background: #0b1120; font-weight: 800; }
+
+.alert-loss {
+  background: rgba(255, 82, 82, 0.12); border: 1.5px solid var(--red); color: #ffb4b4;
+  border-radius: 12px; padding: 12px; font-size: 12px; margin-top: 10px;
+}
+
+.link-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; }
+.link-btn { color: var(--cyan); background: none; border: 0; text-decoration: underline; cursor: pointer; font-weight: 700; }
+
+.hidden { display: none !important; }
+
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .no-print { display: none !important; }
+  .panel, .kpi-box, .chart-box { border: 1px solid #333; background: #fff; color: #000; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="brand-title" id="topBrandLogo">
+      <span id="topBrandIcon">🏢</span>
+      <span>UNIVERSAL <span>ERP</span> SUITE</span>
+    </div>
+    <div class="brand-sub" id="topBrandSub">Gym &amp; Car Dealership Multi-Tenant Platform</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span class="badge-pill" id="activeSessionBadge">Auth / Onboarding</span>
+    <button type="button" class="btn btn-outline no-print" id="btnSwitchAuth" onclick="showAuthScreen()">🔐 Login / Signup</button>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- AUTH & SMART ONBOARDING SCREEN                            -->
+<!-- ========================================================= -->
+<div id="authScreen">
+  <div class="panel">
+    <div class="sec-hdr">
+      <span>1. भूमिका चुनें (Choose Role)</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-cyan" id="modeTabLogin" onclick="setAuthTab('login')">Login</button>
+        <button type="button" class="btn btn-gold" id="modeTabSignup" onclick="setAuthTab('signup')">New Sign Up</button>
+      </div>
+    </div>
+
+    <div class="role-grid">
+      <div class="role-card selected" id="roleCardOwner" onclick="selectRole('owner')">
+        <h3>👑 Owner (Gym / Showroom)</h3>
+        <p>नया बिज़नेस रजिस्टर करें, मेन डैशबोर्ड या ब्रांच चलाएं और कोड जनरेट करें।</p>
+      </div>
+      <div class="role-card" id="roleCardManager" onclick="selectRole('manager')">
+        <h3>👔 Manager</h3>
+        <p>Dealership License / Code डालकर शोरूम या ब्रांच ऑपरेशन्स देखें।</p>
+      </div>
+      <div class="role-card" id="roleCardStaff" onclick="selectRole('staff')">
+        <h3>🧑‍💼 Staff / Employee</h3>
+        <p>Dealership License / Code डालकर बिक्री, सर्विस, हाजिरी व एंट्री करें।</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div class="panel" id="loginFormBox">
+    <div class="sec-hdr"><span id="loginBoxTitle">Login — Owner / Manager / Staff</span></div>
+
+    <div class="fg hidden" id="loginLicenseGroup">
+      <label id="loginLicenseLabel">Car Dealership / Organization License No. या Code *</label>
+      <input type="text" class="fc" id="loginLicenseCode" placeholder="उदा. MND-2026-8841 या License No.">
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>Email ID या User ID / Phone *</label>
+        <input type="text" class="fc" id="loginEmailOrId" placeholder="owner@dealership.com या 9876543210">
+      </div>
+      <div class="fg">
+        <label>Password या MPIN *</label>
+        <input type="password" class="fc" id="loginSecret" placeholder="Password या 4-अंक MPIN">
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-green" style="width:100%;padding:12px;" onclick="handleLoginSubmit()">🚀 Login करें</button>
+
+    <div class="link-row">
+      <button type="button" class="link-btn" onclick="openRecovery('forgot_pass')">Forgot Password</button>
+      <button type="button" class="link-btn" onclick="openRecovery('forgot_mpin')">Forgot MPIN</button>
+      <button type="button" class="link-btn" onclick="openRecovery('forgot_email')">Forgot Email ID</button>
+      <button type="button" class="link-btn" onclick="openRecovery('change_pass')">Change Password</button>
+    </div>
+  </div>
+
+  <!-- NEW SIGN UP FORM -->
+  <div class="panel hidden" id="signupFormBox">
+    <div class="sec-hdr"><span>New Sign Up — बिज़नेस / डीलरशिप रजिस्ट्रेशन</span></div>
+
+    <div class="fg">
+      <label>मुख्य श्रेणी चुनें (Select Primary Business Category) *</label>
+      <div class="row-2">
+        <button type="button" class="btn btn-cyan" id="btnCatGym" onclick="selectPrimaryCategory('gym')">🏋️ Gym / Fitness</button>
+        <button type="button" class="btn btn-gold" id="btnCatCar" onclick="selectPrimaryCategory('car')">🚗 Car Dealership</button>
+      </div>
+    </div>
+
+    <!-- GYM ONBOARDING -->
+    <div id="gymOnboardingBox">
+      <div class="fg">
+        <label>Gym / Fitness Category Auto-Search &amp; Select *</label>
+        <input type="text" class="fc" id="gymCatSearch" placeholder="टाइप करें: Fitness, Yoga Center, Unisex, CrossFit..." oninput="renderGymCategoryChips()">
+        <div class="chips-wrap" id="gymCatChips"></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--green);font-weight:800;">
+          चयनित Gym Category: <span id="selectedGymCatText">Fitness</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Gym / Studio का नाम *</label>
+          <input type="text" class="fc" id="gymNameInput" placeholder="अपनी जिम का नाम लिखें">
+        </div>
+        <div class="fg">
+          <label>शहर / पता</label>
+          <input type="text" class="fc" id="gymCityInput" placeholder="शहर / क्षेत्र">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>वर्तमान Gym Members की संख्या *</label>
+          <input type="number" class="fc" id="gymMemberCount" value="45" min="0" oninput="previewGymModeRouting()">
+        </div>
+        <div class="fg">
+          <label>कुल Staff की संख्या *</label>
+          <input type="number" class="fc" id="gymStaffCount" value="4" min="0" oninput="previewGymModeRouting()">
+        </div>
+      </div>
+
+      <div class="badge-pill" id="gymRoutingPreview" style="display:inline-block;margin-bottom:10px;">
+        Auto Routing: Members &lt; 100 और Staff &lt; 10 → Lite Mode खुलेगा
+      </div>
+    </div>
+
+    <!-- CAR DEALERSHIP ONBOARDING -->
+    <div id="carOnboardingBox" class="hidden">
+      <div class="fg">
+        <label>Car Dealership Brand Auto-Search &amp; Select *</label>
+        <input type="text" class="fc" id="carBrandSearch" placeholder="खोजें: Maruti Suzuki, Mahindra, Tata Motors, Hyundai, Toyota, MG, Jeep &amp; Citroen..." oninput="renderCarBrandChips()">
+        <div class="chips-wrap" id="carBrandChips"></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--gold);font-weight:800;">
+          चयनित Car Brand: <span id="selectedCarBrandText">Mahindra</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Segment चुनें *</label>
+          <select class="fc" id="carSegmentSelect">
+            <option value="Personal">Personal (Scorpio, Thar, Bolero आदि)</option>
+            <option value="Commercial">Commercial (Camper, Loader आदि)</option>
+            <option value="EV">EV (Electric Vehicles)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Showroom / Portal Type *</label>
+          <select class="fc" id="carPortalTypeSelect">
+            <option value="Main Showroom">Main Showroom (मुख्य शोरूम पोर्टल)</option>
+            <option value="Branch">Branch (ब्रांच पोर्टल)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Dealership का नाम (Optional)</label>
+          <input type="text" class="fc" id="carDealershipName" placeholder="Dealership Name">
+        </div>
+        <div class="fg">
+          <label>Dealership कहाँ है? / शहर (Optional)</label>
+          <input type="text" class="fc" id="carLocation" placeholder="City / Location">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Owner का नाम (Optional)</label>
+          <input type="text" class="fc" id="carOwnerName" placeholder="Owner Name">
+        </div>
+        <div class="fg">
+          <label>Email ID (Optional)</label>
+          <input type="email" class="fc" id="carEmail" placeholder="email@example.com">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Contact Number (Optional)</label>
+          <input type="tel" class="fc" id="carPhone" placeholder="Mobile Number">
+        </div>
+        <div class="fg">
+          <label>Dealership Address (Optional)</label>
+          <input type="text" class="fc" id="carAddress" placeholder="Showroom Address">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="fg">
+          <label>Workshop / Office Address (Optional)</label>
+          <input type="text" class="fc" id="carWorkshopAddr" placeholder="Office / Workshop Address">
+        </div>
+        <div class="fg">
+          <label>Udyam / GST No. (Optional)</label>
+          <input type="text" class="fc" id="carGstUdyam" placeholder="GST / Udyam Number">
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="fg">
+        <label>Password बनाएं *</label>
+        <input type="password" class="fc" id="signupPassword" placeholder="Password सेट करें">
+      </div>
+      <div class="fg">
+        <label>4-अंक MPIN बनाएं *</label>
+        <input type="password" class="fc" id="signupMpin" maxlength="4" placeholder="जैसे: 1234">
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-gold" style="width:100%;padding:12px;" onclick="handleSignupSubmit()">
+      ✅ Sign Up पूरा करें व Unique Code प्राप्त करें
+    </button>
+
+    <div id="signupCodeResult" class="hidden" style="margin-top:12px;background:#0b2416;border:1.5px solid var(--green);border-radius:12px;padding:12px;color:var(--green);font-size:12.5px;"></div>
+  </div>
+
+  <!-- RECOVERY / CHANGE PASSWORD PANEL -->
+  <div class="panel hidden" id="recoveryBox">
+    <div class="sec-hdr">
+      <span id="recoveryTitle">Account Recovery</span>
+      <button type="button" class="btn btn-outline" onclick="closeRecovery()">✕ बंद करें</button>
+    </div>
+    <div class="row-2">
+      <div class="fg">
+        <label>Registered Mobile या Email</label>
+        <input type="text" class="fc" id="recIdentifier" placeholder="मोबाइल या Email दर्ज करें">
+      </div>
+      <div class="fg" id="recNewSecretGroup">
+        <label id="recNewSecretLabel">नया Password / MPIN</label>
+        <input type="text" class="fc" id="recNewSecret" placeholder="नया मान दर्ज करें">
+      </div>
+    </div>
+    <button type="button" class="btn btn-cyan" onclick="executeRecoveryAction()">Confirm &amp; Update</button>
+    <div id="recOutputMsg" style="margin-top:8px;font-size:12px;color:var(--gold);"></div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- GYM WORKSPACE (LITE MODE VS PRO MODE AUTO-ROUTED)         -->
+<!-- ========================================================= -->
+<div id="gymWorkspace" class="hidden">
+  <div class="panel">
+    <div class="sec-hdr">
+      <span id="gymWorkspaceTitle">Gym Workspace</span>
+      <span class="badge-pill" id="gymModeBadge">Lite Mode</span>
+    </div>
+    <p id="gymWorkspaceDesc" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></p>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl">Active Members</div>
+        <div class="kpi-val" style="color:var(--cyan)" id="gKpiMembers">0</div>
+        <div class="kpi-sub" id="gKpiModeRule">Lite (&lt;100)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Total Staff</div>
+        <div class="kpi-val" style="color:var(--green)" id="gKpiStaff">0</div>
+        <div class="kpi-sub">Lite (&lt;10)</div>
+      </div>
+      <div class="kpi-box highlight">
+        <div class="kpi-lbl">Monthly Collection</div>
+        <div class="kpi-val" style="color:var(--gold)">₹48,500</div>
+        <div class="kpi-sub">Cash + UPI</div>
+      </div>
+    </div>
+
+    <div id="gymProExtraSection" class="hidden" style="background:#0a1326;border:1px solid var(--cyan);border-radius:12px;padding:12px;margin-top:10px;">
+      <b style="color:var(--cyan);font-size:13px;">🚀 Pro Mode Active (Members ≥ 100 या Staff ≥ 10)</b>
+      <p style="font-size:12px;color:#c9d6f2;margin-top:4px;">
+        Multi-Batch Attendance, Automated Fee Receipts, Supplement Inventory, Staff Payroll &amp; Branch Controls सक्षम हैं।
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- CAR DEALERSHIP ERP DASHBOARD (MAIN SHOWROOM & BRANCH)      -->
+<!-- ========================================================= -->
+<div id="carDealershipWorkspace" class="hidden">
+  <div class="panel">
+    <div class="sec-hdr">
+      <span id="carDashTitle">🚗 Car Dealership ERP</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="tabPortalMain" onclick="switchDealershipPortal('Main Showroom')">🏛️ Main Showroom Portal</button>
+        <button type="button" class="btn btn-outline" id="tabPortalBranch" onclick="switchDealershipPortal('Branch')">🏢 Branch Portal</button>
+      </div>
+    </div>
+
+    <div class="row-3" style="margin-bottom:12px;">
+      <div class="fg" style="margin-bottom:0;">
+        <label>From Date (जैसे 1 Jan)</label>
+        <input type="date" class="fc" id="carFromDate" value="2026-01-01" onchange="refreshDealershipAnalytics()">
+      </div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>To Date (Current Date)</label>
+        <input type="date" class="fc" id="carToDate" value="2026-12-01" onchange="refreshDealershipAnalytics()">
+      </div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>Segment Filter</label>
+        <select class="fc" id="carFilterSegment" onchange="refreshDealershipAnalytics()">
+          <option value="ALL">All (Personal + Commercial + EV)</option>
+          <option value="Personal">Personal Cars (Thar, Scorpio, Bolero आदि)</option>
+          <option value="Commercial">Commercial (Camper, Loader आदि)</option>
+          <option value="EV">EV Segment</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TOP KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-box highlight">
+        <div class="kpi-lbl">Total Cars Sold</div>
+        <div class="kpi-val" style="color:var(--gold)" id="dTotalSold">0</div>
+        <div class="kpi-sub" id="dSegSplitSub">Personal: 0 | Commercial: 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">New Car Revenue</div>
+        <div class="kpi-val" style="color:var(--cyan)" id="dNewCarRev">₹0</div>
+        <div class="kpi-sub">Invoice Value</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Margin Money</div>
+        <div class="kpi-val" style="color:var(--green)" id="dMarginMoney">₹0</div>
+        <div class="kpi-sub">Dealer Margin</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Total Till Date Collection</div>
+        <div class="kpi-val" style="color:var(--gold)" id="dTillDateCol">₹0</div>
+        <div class="kpi-sub" id="dPortalScopeLbl">Main Showroom</div>
+      </div>
+    </div>
+
+    <!-- DETAILED STREAMS & EXPENSES -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl">New Car Insurance</div>
+        <div class="kpi-val" style="color:var(--green)" id="dNewIns">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Renewal Insurance</div>
+        <div class="kpi-val" style="color:var(--cyan)" id="dRenIns">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Paid / Free Service</div>
+        <div class="kpi-val" style="color:var(--purple)" id="dServiceRev">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Accessories &amp; Parts</div>
+        <div class="kpi-val" style="color:var(--gold)" id="dAccRev">₹0</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl">Light Bill (Electricity)</div>
+        <div class="kpi-val" style="color:var(--red)" id="dLightBill">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Total Staff Salary</div>
+        <div class="kpi-val" style="color:var(--red)" id="dStaffSal">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Rent + Service Exp</div>
+        <div class="kpi-val" style="color:var(--red)" id="dRentSrvExp">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Wi-Fi, Camera &amp; Office</div>
+        <div class="kpi-val" style="color:var(--red)" id="dOfficeExp">₹0</div>
+      </div>
+    </div>
+
+    <div class="alert-loss" id="dLossLeakageBox"></div>
+  </div>
+
+  <!-- CHART STYLES & EXPORT TOOLBAR -->
+  <div class="panel no-print">
+    <div class="sec-hdr">
+      <span>📈 Chart Design &amp; Export (Google Sheets / Excel / PDF / Image)</span>
+    </div>
+    <div class="chart-toolbar">
+      <select class="fc" id="chartStyleSelect" style="max-width:240px;" onchange="renderDealershipChart()">
+        <option value="bar">Column / Bar Chart (मासिक बिक्री व रेवेन्यू)</option>
+        <option value="doughnut">Donut / Pie Chart (रेवेन्यू व सेगमेंट शेयर)</option>
+        <option value="line">Line / Trend Chart (बिक्री ट्रेंड व रेशियो)</option>
+      </select>
+      <button type="button" class="btn btn-cyan" onclick="downloadChartPng()">🖼️ Chart Image (PNG)</button>
+      <button type="button" class="btn btn-green" onclick="exportDealershipExcel()">📊 Excel (.xlsx)</button>
+      <button type="button" class="btn btn-gold" onclick="exportGoogleSheetsCsv()">📄 Google Sheets (CSV)</button>
+      <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ PDF Print</button>
+      <button type="button" class="btn btn-green" onclick="shareSummaryWhatsApp()">📲 WhatsApp Share</button>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="dealershipMainChart" height="130"></canvas>
+    </div>
+  </div>
+
+  <!-- STOCK AGING & CSR PERFORMANCE TABLE -->
+  <div class="panel">
+    <div class="sec-hdr">
+      <span>🚘 Stock Aging (सबसे ज़्यादा दिन से खड़ी गाड़ी) &amp; CSR Performance</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Model / Variant</th>
+            <th>Segment</th>
+            <th>Stock Days</th>
+            <th>Sold Units</th>
+            <th>Top / Low CSR</th>
+            <th>Margin (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="carStockCsrBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const GYM_SUBCATEGORIES = [
+  "Fitness", "Yoga Center", "Unisex Gym", "CrossFit", "Strength Training",
+  "Cardio & Weight Loss", "Pilates Studio", "MMA & Boxing", "Zumba & Dance"
+];
+
+const CAR_BRANDS = [
+  "Mahindra", "Maruti Suzuki", "Tata Motors", "Hyundai", "Toyota",
+  "MG", "Jeep & Citroen", "Kia", "Honda", "Volkswagen", "Skoda", "Nissan", "Renault"
+];
+
+const DEALERSHIP_SAMPLE_DATA = {
+  "Main Showroom": {
+    personalSold: 1420,
+    commercialSold: 685,
+    evSold: 190,
+    newCarRev: 248500000,
+    marginMoney: 11450000,
+    newIns: 4620000,
+    renIns: 1890000,
+    serviceRev: 3450000,
+    accRev: 2780000,
+    lightBill: 285000,
+    staffSalary: 4820000,
+    rentExp: 2400000,
+    serviceExp: 910000,
+    wifiCameraExp: 165000,
+    otherOfficeExp: 340000,
+    monthlyLabels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+    monthlySales: [165, 180, 220, 195, 210, 205, 215, 230, 245, 235, 195],
+    inventoryRows: [
+      { model: "Mahindra Thar (Personal)", seg: "Personal", days: 12, sold: 340, csr: "Amit Verma (Top CSR)", margin: 2650000 },
+      { model: "Scorpio-N / Classic (Personal)", seg: "Personal", days: 9, sold: 520, csr: "Rohit Singh (Top CSR)", margin: 4120000 },
+      { model: "Bolero / Bolero Neo (Personal)", seg: "Personal", days: 18, sold: 310, csr: "Vikas Yadav", margin: 2180000 },
+      { model: "Bolero Camper / Loader (Commercial)", seg: "Commercial", days: 24, sold: 460, csr: "Suresh Tiwari", margin: 1750000 },
+      { model: "XUV400 / BE Series (EV)", seg: "EV", days: 54, sold: 190, csr: "Deepak Kumar (Low CSR)", margin: 750000 }
+    ]
+  },
+  "Branch": {
+    personalSold: 410,
+    commercialSold: 230,
+    evSold: 45,
+    newCarRev: 71200000,
+    marginMoney: 3240000,
+    newIns: 1290000,
+    renIns: 540000,
+    serviceRev: 980000,
+    accRev: 760000,
+    lightBill: 92000,
+    staffSalary: 1450000,
+    rentExp: 660000,
+    serviceExp: 280000,
+    wifiCameraExp: 54000,
+    otherOfficeExp: 98000,
+    monthlyLabels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+    monthlySales: [48, 52, 64, 58, 60, 62, 65, 68, 72, 66, 42],
+    inventoryRows: [
+      { model: "Scorpio Classic (Personal)", seg: "Personal", days: 14, sold: 195, csr: "Ankit Mishra (Top CSR)", margin: 1320000 },
+      { model: "Bolero Camper (Commercial)", seg: "Commercial", days: 29, sold: 165, csr: "Pradeep Pal", margin: 880000 },
+      { model: "Thar (Personal)", seg: "Personal", days: 19, sold: 120, csr: "Nitin Dubey", margin: 740000 },
+      { model: "EV Stock (Branch Yard)", seg: "EV", days: 68, sold: 45, csr: "Ramesh Chauhan (Low CSR)", margin: 300000 }
+    ]
+  }
+};
+
+let currentRole = "owner";
+let currentPrimaryCat = "gym";
+let selectedGymCat = "Fitness";
+let selectedCarBrand = "Mahindra";
+let activeDealershipPortal = "Main Showroom";
+let recoveryType = "forgot_pass";
+let chartInstance = null;
+
+function setAuthTab(tab) {
+  var isLogin = tab === "login";
+  document.getElementById("loginFormBox").classList.toggle("hidden", !isLogin);
+  document.getElementById("signupFormBox").classList.toggle("hidden", isLogin);
+  document.getElementById("modeTabLogin").classList.toggle("btn-cyan", isLogin);
+  document.getElementById("modeTabLogin").classList.toggle("btn-outline", !isLogin);
+  document.getElementById("modeTabSignup").classList.toggle("btn-gold", !isLogin);
+  document.getElementById("modeTabSignup").classList.toggle("btn-outline", isLogin);
+}
+
+function selectRole(role) {
+  currentRole = role;
+  ["owner", "manager", "staff"].forEach(function(r) {
+    var el = document.getElementById("roleCard" + r.charAt(0).toUpperCase() + r.slice(1));
+    if (el) el.classList.toggle("selected", r === role);
+  });
+
+  var licGroup = document.getElementById("loginLicenseGroup");
+  var titleEl = document.getElementById("loginBoxTitle");
+  if (role === "manager" || role === "staff") {
+    licGroup.classList.remove("hidden");
+    titleEl.textContent = (role === "manager" ? "Manager" : "Staff / Employee") + " Login — Car Dealership License No. अनिवार्य";
+  } else {
+    licGroup.classList.add("hidden");
+    titleEl.textContent = "Gym / Car Dealership Owner Login";
+  }
+}
+
+function selectPrimaryCategory(cat) {
+  currentPrimaryCat = cat;
+  document.getElementById("gymOnboardingBox").classList.toggle("hidden", cat !== "gym");
+  document.getElementById("carOnboardingBox").classList.toggle("hidden", cat !== "car");
+
+  if (cat === "car") {
+    document.getElementById("topBrandIcon").textContent = "🚗";
+    document.getElementById("topBrandLogo").innerHTML = '🚗 <span>CAR DEALERSHIP</span> ERP';
+  } else {
+    document.getElementById("topBrandIcon").textContent = "🏋️";
+    document.getElementById("topBrandLogo").innerHTML = '🏋️ UNIVERSAL <span>ERP</span> SUITE';
+  }
+}
+
+function renderGymCategoryChips() {
+  var q = (document.getElementById("gymCatSearch").value || "").trim().toLowerCase();
+  var wrap = document.getElementById("gymCatChips");
+  wrap.innerHTML = "";
+  var list = GYM_SUBCATEGORIES.filter(function(c){ return !q || c.toLowerCase().includes(q); });
+  list.forEach(function(c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (c === selectedGymCat ? " active" : "");
+    btn.textContent = c;
+    btn.onclick = function() {
+      selectedGymCat = c;
+      document.getElementById("selectedGymCatText").textContent = c;
+      renderGymCategoryChips();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderCarBrandChips() {
+  var q = (document.getElementById("carBrandSearch").value || "").trim().toLowerCase();
+  var wrap = document.getElementById("carBrandChips");
+  wrap.innerHTML = "";
+  var list = CAR_BRANDS.filter(function(b){ return !q || b.toLowerCase().includes(q); });
+  list.forEach(function(b) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (b === selectedCarBrand ? " active" : "");
+    btn.textContent = b;
+    btn.onclick = function() {
+      selectedCarBrand = b;
+      document.getElementById("selectedCarBrandText").textContent = b;
+      renderCarBrandChips();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function previewGymModeRouting() {
+  var mems = Number(document.getElementById("gymMemberCount").value || 0);
+  var stf = Number(document.getElementById("gymStaffCount").value || 0);
+  var isLite = (mems < 100 && stf < 10);
+  document.getElementById("gymRoutingPreview").textContent = isLite
+    ? "Auto Routing: Members (" + mems + ") < 100 और Staff (" + stf + ") < 10 → Lite Mode में खुलेगा"
+    : "Auto Routing: Members (" + mems + ") या Staff (" + stf + ") सीमा पार → Pro Mode में खुलेगा";
+}
+
+function handleSignupSubmit() {
+  var pass = document.getElementById("signupPassword").value.trim();
+  var mpin = document.getElementById("signupMpin").value.trim();
+  if (!pass || mpin.length < 4) {
+    alert("कृपया Password और कम से कम 4 अंक का MPIN दर्ज करें।");
+    return;
+  }
+
+  var codePrefix = currentPrimaryCat === "car"
+    ? selectedCarBrand.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CAR"
+    : "GYM";
+  var generatedCode = codePrefix + "-" + Math.floor(1000 + Math.random() * 9000);
+
+  var outBox = document.getElementById("signupCodeResult");
+  outBox.classList.remove("hidden");
+
+  if (currentPrimaryCat === "gym") {
+    var gName = document.getElementById("gymNameInput").value.trim() || "My Gym";
+    var mems = Number(document.getElementById("gymMemberCount").value || 0);
+    var stf = Number(document.getElementById("gymStaffCount").value || 0);
+    var mode = (mems < 100 && stf < 10) ? "Lite Mode" : "Pro Mode";
+    localStorage.setItem("ERP_ORG_PROFILE", JSON.stringify({
+      role: currentRole, cat: "gym", subCat: selectedGymCat,
+      name: gName, members: mems, staff: stf, mode: mode, code: generatedCode, pass: pass, mpin: mpin
+    }));
+    outBox.innerHTML = "✅ Sign Up सफल! आपका कोड: <b>" + generatedCode + "</b> | Mode: <b>" + mode + "</b><br><button type='button' class='btn btn-green' style='margin-top:8px;' onclick='enterGymWorkspace()'>Workspace खोलें ➔</button>";
+  } else {
+    var dName = document.getElementById("carDealershipName").value.trim() || (selectedCarBrand + " Dealership");
+    var seg = document.getElementById("carSegmentSelect").value;
+    var pType = document.getElementById("carPortalTypeSelect").value;
+    localStorage.setItem("ERP_ORG_PROFILE", JSON.stringify({
+      role: currentRole, cat: "car", brand: selectedCarBrand,
+      name: dName, segment: seg, portalType: pType, code: generatedCode, pass: pass, mpin: mpin
+    }));
+    activeDealershipPortal = pType;
+    outBox.innerHTML = "✅ Car Dealership Sign Up सफल! आपका Dealership / License Code: <b>" + generatedCode + "</b> (" + selectedCarBrand + " · " + seg + " · " + pType + ")<br><button type='button' class='btn btn-gold' style='margin-top:8px;' onclick='enterCarDealershipWorkspace()'>Dealership ERP खोलें ➔</button>";
+  }
+}
+
+function handleLoginSubmit() {
+  if (currentRole === "manager" || currentRole === "staff") {
+    var lic = (document.getElementById("loginLicenseCode").value || "").trim();
+    if (!lic) {
+      alert("❌ बिना Car Dealership License No. / Code डाले Manager या Staff लॉगिन नहीं कर सकते!");
+      return;
+    }
+  }
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
+
+  if (saved.cat === "car") {
+    enterCarDealershipWorkspace();
+  } else {
+    enterGymWorkspace();
+  }
+}
+
+function showAuthScreen() {
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("gymWorkspace").classList.add("hidden");
+  document.getElementById("carDealershipWorkspace").classList.add("hidden");
+  document.getElementById("activeSessionBadge").textContent = "Auth / Onboarding";
+}
+
+function enterGymWorkspace() {
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
+  var mems = Number(saved.members != null ? saved.members : 45);
+  var stf = Number(saved.staff != null ? saved.staff : 4);
+  var isLite = (mems < 100 && stf < 10);
+  var modeLabel = isLite ? "Lite Mode" : "Pro Mode";
+
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("carDealershipWorkspace").classList.add("hidden");
+  document.getElementById("gymWorkspace").classList.remove("hidden");
+
+  document.getElementById("gymWorkspaceTitle").textContent = (saved.name || "Gym") + " (" + (saved.subCat || "Fitness") + ")";
+  document.getElementById("gymModeBadge").textContent = modeLabel;
+  document.getElementById("activeSessionBadge").textContent = modeLabel;
+  document.getElementById("gKpiMembers").textContent = mems;
+  document.getElementById("gKpiStaff").textContent = stf;
+  document.getElementById("gymProExtraSection").classList.toggle("hidden", isLite);
+}
+
+function enterCarDealershipWorkspace() {
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("ERP_ORG_PROFILE") || "{}"); } catch(e) {}
+  var brand = saved.brand || selectedCarBrand || "Mahindra";
+  var dName = saved.name || (brand + " Dealership");
+
+  document.getElementById("topBrandLogo").innerHTML = '🚗 ' + brand.toUpperCase() + ' <span>DEALERSHIP</span>';
+  document.getElementById("carDashTitle").textContent = "🚗 " + dName + " (" + brand + ")";
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("gymWorkspace").classList.add("hidden");
+  document.getElementById("carDealershipWorkspace").classList.remove("hidden");
+
+  switchDealershipPortal(saved.portalType || "Main Showroom");
+}
+
+function switchDealershipPortal(portalType) {
+  activeDealershipPortal = portalType;
+  document.getElementById("tabPortalMain").className = "btn " + (portalType === "Main Showroom" ? "btn-gold" : "btn-outline");
+  document.getElementById("tabPortalBranch").className = "btn " + (portalType === "Branch" ? "btn-gold" : "btn-outline");
+  document.getElementById("dPortalScopeLbl").textContent = portalType;
+  document.getElementById("activeSessionBadge").textContent = portalType;
+  refreshDealershipAnalytics();
+}
+
+function fmtINR(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+
+function refreshDealershipAnalytics() {
+  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
+  var segFilter = document.getElementById("carFilterSegment").value;
+
+  var pSold = base.personalSold;
+  var cSold = base.commercialSold;
+  var eSold = base.evSold;
+  var shownSold = pSold + cSold + eSold;
+
+  if (segFilter === "Personal") shownSold = pSold;
+  else if (segFilter === "Commercial") shownSold = cSold;
+  else if (segFilter === "EV") shownSold = eSold;
+
+  var totExp = base.lightBill + base.staffSalary + base.rentExp + base.serviceExp + base.wifiCameraExp + base.otherOfficeExp;
+  var totGrossInflow = base.marginMoney + base.newIns + base.renIns + base.serviceRev + base.accRev;
+  var netPosition = totGrossInflow - totExp;
+
+  document.getElementById("dTotalSold").textContent = shownSold.toLocaleString("en-IN");
+  document.getElementById("dSegSplitSub").textContent = "Personal: " + pSold + " | Commercial: " + cSold;
+  document.getElementById("dNewCarRev").textContent = fmtINR(base.newCarRev);
+  document.getElementById("dMarginMoney").textContent = fmtINR(base.marginMoney);
+  document.getElementById("dTillDateCol").textContent = fmtINR(base.newCarRev + base.newIns + base.renIns + base.serviceRev + base.accRev);
+
+  document.getElementById("dNewIns").textContent = fmtINR(base.newIns);
+  document.getElementById("dRenIns").textContent = fmtINR(base.renIns);
+  document.getElementById("dServiceRev").textContent = fmtINR(base.serviceRev);
+  document.getElementById("dAccRev").textContent = fmtINR(base.accRev);
+
+  document.getElementById("dLightBill").textContent = fmtINR(base.lightBill);
+  document.getElementById("dStaffSal").textContent = fmtINR(base.staffSalary);
+  document.getElementById("dRentSrvExp").textContent = fmtINR(base.rentExp + base.serviceExp);
+  document.getElementById("dOfficeExp").textContent = fmtINR(base.wifiCameraExp + base.otherOfficeExp);
+
+  var lossBox = document.getElementById("dLossLeakageBox");
+  lossBox.innerHTML =
+    "<b>📉 Loss / Leakage &amp; Net Margin Analysis (" + activeDealershipPortal + "):</b><br>" +
+    "• कुल Gross Profit / Margin Streams: <b>" + fmtINR(totGrossInflow) + "</b> | कुल Operational Expenses: <b>" + fmtINR(totExp) + "</b><br>" +
+    "• Net Operating Surplus: <b style='color:#00ff66'>" + fmtINR(netPosition) + "</b> | संभावित Loss / Holding Alert: EV Stock सबसे अधिक दिन (54–68 दिन) स्टॉक में खड़ा है — डिस्काउंट/प्रमोशन प्लान आवश्यक।";
+
+  var tbody = document.getElementById("carStockCsrBody");
+  tbody.innerHTML = "";
+  base.inventoryRows.forEach(function(r) {
+    if (segFilter !== "ALL" && r.seg !== segFilter) return;
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td><b>" + r.model + "</b></td>" +
+      "<td>" + r.seg + "</td>" +
+      "<td><b>" + r.days + " दिन</b></td>" +
+      "<td>" + r.sold + "</td>" +
+      "<td>" + r.csr + "</td>" +
+      "<td style='text-align:right;color:var(--gold);font-weight:800'>" + fmtINR(r.margin) + "</td>";
+    tbody.appendChild(tr);
+  });
+
+  renderDealershipChart();
+}
+
+function renderDealershipChart() {
+  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
+  var style = document.getElementById("chartStyleSelect").value;
+  var ctx = document.getElementById("dealershipMainChart").getContext("2d");
+
+  if (chartInstance) {
+    chartInstance.destroy();
+  }
+
+  if (style === "doughnut") {
+    chartInstance = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Margin Money", "New Insurance", "Renewal Insurance", "Service", "Accessories"],
+        datasets: [{
+          data: [base.marginMoney, base.newIns, base.renIns, base.serviceRev, base.accRev],
+          backgroundColor: ["#2563eb", "#f97316", "#10b981", "#a855f7", "#eab308"]
+        }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Revenue Share Breakdown" } } }
+    });
+  } else if (style === "line") {
+    chartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: base.monthlyLabels,
+        datasets: [{
+          label: "Monthly Car Sales Trend",
+          data: base.monthlySales,
+          borderColor: "#0284c7",
+          backgroundColor: "rgba(2,132,199,0.18)",
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Monthly Sales Ratio & Trend" } } }
+    });
+  } else {
+    chartInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: base.monthlyLabels,
+        datasets: [{
+          label: "Monthly Units Sold",
+          data: base.monthlySales,
+          backgroundColor: "#3b82f6",
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: activeDealershipPortal + " — Month-wise Car Sales" } } }
+    });
+  }
+}
+
+function downloadChartPng() {
+  var canvas = document.getElementById("dealershipMainChart");
+  if (!canvas) return;
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "Dealership_Chart_" + activeDealershipPortal.replace(/\s+/g, "_") + ".png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function exportDealershipExcel() {
+  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
+  var rows = base.inventoryRows.map(function(r) {
+    return {
+      "Portal": activeDealershipPortal,
+      "Model": r.model,
+      "Segment": r.seg,
+      "Stock Days": r.days,
+      "Sold Units": r.sold,
+      "CSR": r.csr,
+      "Margin (₹)": r.margin
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(rows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Dealership_Report");
+  XLSX.writeFile(wb, "Dealership_Report_" + activeDealershipPortal.replace(/\s+/g, "_") + ".xlsx");
+}
+
+function exportGoogleSheetsCsv() {
+  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
+  var csv = "Portal,Model,Segment,Stock Days,Sold Units,CSR,Margin\n";
+  base.inventoryRows.forEach(function(r) {
+    csv += `"${activeDealershipPortal}","${r.model}","${r.seg}",${r.days},${r.sold},"${r.csr}",${r.margin}\n`;
+  });
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "GoogleSheets_Import_" + activeDealershipPortal.replace(/\s+/g, "_") + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function shareSummaryWhatsApp() {
+  var base = DEALERSHIP_SAMPLE_DATA[activeDealershipPortal] || DEALERSHIP_SAMPLE_DATA["Main Showroom"];
+  var txt = "🚗 *" + activeDealershipPortal + " Report*
+" +
+    "• Personal Sold: " + base.personalSold + " | Commercial Sold: " + base.commercialSold + "
+" +
+    "• New Car Revenue: " + fmtINR(base.newCarRev) + "
+" +
+    "• Margin Money: " + fmtINR(base.marginMoney) + "
+" +
+    "• Insurance (New+Renewal): " + fmtINR(base.newIns + base.renIns) + "
+" +
+    "• Service + Accessories: " + fmtINR(base.serviceRev + base.accRev);
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+}
+
+function openRecovery(type) {
+  recoveryType = type;
+  document.getElementById("recoveryBox").classList.remove("hidden");
+  var titles = {
+    forgot_pass: "Forgot Password",
+    forgot_mpin: "Forgot MPIN",
+    forgot_email: "Forgot Email ID",
+    change_pass: "Change Password"
+  };
+  document.getElementById("recoveryTitle").textContent = titles[type] || "Account Recovery";
+  document.getElementById("recNewSecretGroup").classList.toggle("hidden", type === "forgot_email");
+  document.getElementById("recOutputMsg").textContent = "";
+}
+
+function closeRecovery() {
+  document.getElementById("recoveryBox").classList.add("hidden");
+}
+
+function executeRecoveryAction() {
+  var idVal = (document.getElementById("recIdentifier").value || "").trim();
+  var newSec = (document.getElementById("recNewSecret").value || "").trim();
+  var out = document.getElementById("recOutputMsg");
+  if (!idVal) {
+    out.textContent = "कृपया मोबाइल या Email दर्ज करें।";
+    return;
+  }
+  if (recoveryType === "forgot_email") {
+    out.textContent = "✅ आपकी रजिस्टर्ड Email / ID का रिमाइंडर " + idVal + " पर भेज दिया गया है।";
+  } else {
+    if (!newSec) {
+      out.textContent = "कृपया नया Password या MPIN दर्ज करें।";
+      return;
+    }
+    out.textContent = "✅ आपका क्रेडेंशियल सफलतापूर्वक अपडेट कर दिया गया है!";
+  }
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  renderGymCategoryChips();
+  renderCarBrandChips();
+  previewGymModeRouting();
+  setAuthTab("login");
+  selectRole("owner");
+});
+</script>
+</body>
+</html>
