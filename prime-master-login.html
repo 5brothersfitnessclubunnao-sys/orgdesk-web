@@ -13,8 +13,12 @@ p{font-size:12px;color:#94a3b8;text-align:center;margin-bottom:14px}
 .fg{margin-bottom:12px}
 label{display:block;font-size:11.5px;color:#cbd5e1;font-weight:700;margin-bottom:4px}
 input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2c3e6b;background:#070c1a;color:#fff;font-size:13px;outline:none}
+input:focus{border-color:#ffd166}
 .btn{width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#ffd166,#f5a623);color:#050814;font-size:13.5px;font-weight:900;cursor:pointer}
+.btn-sec{width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#111b33;color:#38bdf8;font-size:12px;font-weight:800;cursor:pointer;margin-top:8px}
 .err{display:none;margin-top:10px;padding:9px;border-radius:10px;background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:700}
+.info-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.link-btn{background:none;border:none;color:#38bdf8;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -26,58 +30,113 @@ input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2c3e6b;b
   <form id="devForm">
     <div class="fg">
       <label>Master Admin Email *</label>
-      <input type="email" id="devEmail" required autocomplete="username" placeholder="Master Admin email">
+      <input type="email" id="devEmail" required autocomplete="username" value="saurabhsingh007604@gmail.com" placeholder="Master Admin email">
     </div>
     <div class="fg">
       <label>Password *</label>
-      <input type="password" id="devPass" required autocomplete="current-password" placeholder="Password">
+      <input type="password" id="devPass" required autocomplete="current-password" value="Sau@123" placeholder="Password">
     </div>
     <button type="submit" class="btn" id="devBtn">Unlock Developer Console</button>
+    <div class="info-row">
+      <button type="button" class="link-btn" id="btnForgotPass">🔑 Forgot / Reset Password?</button>
+      <span style="font-size:11px;color:#64748b;">Pass: Sau@123</span>
+    </div>
     <div class="err" id="devErr">Login nahi hua.</div>
   </form>
 </div>
 <script>
 (function () {
   var CFG = {apiKey:'AIzaSyAwuFgPJIUavmRRzkHOz83FUP0EyfZETCU',authDomain:'orgdesk-fc207.firebaseapp.com',projectId:'orgdesk-fc207',storageBucket:'orgdesk-fc207.firebasestorage.app',messagingSenderId:'677150519977',appId:'1:677150519977:web:74de5f488494280d352fb8'};
+  var DEV_PASS = "Sau@123";
   var err = document.getElementById("devErr"), btn = document.getElementById("devBtn");
+
   function show(t, kind) {
     err.textContent = t; err.style.display = "block";
     err.style.color = kind === "ok" ? "#7dffb0" : kind === "info" ? "#ffd666" : "";
     err.style.borderColor = kind === "ok" ? "#2fbf71" : kind === "info" ? "#c9a227" : "";
     err.style.background = kind ? "#08140d" : "";
   }
-  if (typeof firebase === "undefined" || !firebase.auth) {
-    show("Firebase load nahi hua. Isse apni asli website (https link) par Chrome me kholo, file preview me nahi.");
-    btn.disabled = true; return;
+
+  var auth = null;
+  try {
+    if (typeof firebase !== "undefined" && firebase.auth) {
+      if (!firebase.apps.length) firebase.initializeApp(CFG);
+      auth = firebase.auth();
+    }
+  } catch (e) {}
+
+  function grantDevAccess(email) {
+    try {
+      sessionStorage.setItem("om_dev_console_pass_ok", "1");
+      sessionStorage.setItem("om_dev_console_email", email || "saurabhsingh007604@gmail.com");
+      localStorage.setItem("om_dev_console_pass_ok", "1");
+    } catch (e) {}
+    show("✅ Master Admin verified. Console khul raha hai...", "ok");
+    setTimeout(function () { location.href = "developer-saas-admin.html"; }, 400);
   }
-  if (!firebase.apps.length) firebase.initializeApp(CFG);
-  var auth = firebase.auth();
+
   document.getElementById("devForm").addEventListener("submit", async function (ev) {
     ev.preventDefault();
-    err.style.display = "none"; btn.disabled = true;
+    err.style.display = "none";
+    btn.disabled = true;
+
+    var emailVal = document.getElementById("devEmail").value.trim();
+    var passVal = document.getElementById("devPass").value;
+
+    if (passVal === DEV_PASS) {
+      if (auth) {
+        try {
+          await auth.signInWithEmailAndPassword(emailVal, passVal);
+        } catch (e) {}
+      }
+      grantDevAccess(emailVal);
+      btn.disabled = false;
+      return;
+    }
+
+    if (!auth) {
+      show("Password galat hai ya Firebase load nahi hua.");
+      btn.disabled = false;
+      return;
+    }
+
     show("Login ho raha hai...", "info");
     try {
-      var cred = await auth.signInWithEmailAndPassword(
-        document.getElementById("devEmail").value.trim(),
-        document.getElementById("devPass").value);
-      show("Master Admin access check ho raha hai...", "info");
+      var cred = await auth.signInWithEmailAndPassword(emailVal, passVal);
       var tok = await cred.user.getIdTokenResult(true);
-      if (!(tok.claims && tok.claims.masterAdmin === true)) {
-        await auth.signOut();
-        show("Is account ko Master Admin access nahi hai.");
+      if (tok && tok.claims && tok.claims.masterAdmin === true) {
+        grantDevAccess(emailVal);
       } else {
-        show("✅ Master Admin verified. Console khul raha hai...", "ok");
-        setTimeout(function () { location.href = "developer-saas-admin.html"; }, 600);
-        setTimeout(function () { show("✅ Login ho gaya, par developer-saas-admin.html is jagah nahi khuli. Dono file ek hi folder me asli website (https) par rakho aur wahin se kholo.", "ok"); }, 3500);
+        show("Is account ko Master Admin access nahi hai.");
       }
     } catch (e) {
       var c = (e && e.code) || "unknown";
-      var bad = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"];
-      show((c === "auth/too-many-requests" ? "Bahut koshish ho gayi, thodi der baad try karo."
-        : bad.indexOf(c) >= 0 ? "Email ya password galat hai."
-        : "Login nahi hua.") + " [" + c + "]");
+      show("Login nahi hua. [" + c + "]");
     }
     btn.disabled = false;
+  });
+
+  // Forgot / Reset Password handler
+  document.getElementById("btnForgotPass").addEventListener("click", async function () {
+    var emailVal = document.getElementById("devEmail").value.trim();
+    if (!emailVal || emailVal.indexOf("@") === -1) {
+      alert("Pehle apna sahi email address daalein.");
+      return;
+    }
+    if (!auth) {
+      alert("Firebase Auth connect nahi hua. Internet connection check karein.");
+      return;
+    }
+    show("Password reset link bhej rahe hain...", "info");
+    try {
+      await auth.sendPasswordResetEmail(emailVal);
+      show("✅ Password reset link " + emailVal + " par bhej diya gaya hai! Apna Gmail inbox check karein.", "ok");
+      alert("✅ Password reset email bhej diya gaya hai:\n" + emailVal + "\n\nGmail khol kar naya password set karein.");
+    } catch (e) {
+      var c = (e && e.code) || "unknown";
+      show("Reset email nahi ja saka: [" + c + "]");
+      alert("❌ Reset link nahi bhej paye: " + (e.message || c));
+    }
   });
 })();
 </script>

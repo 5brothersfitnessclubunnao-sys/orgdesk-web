@@ -9,11 +9,23 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <style id="omGateHide">html{visibility:hidden}</style>
 <script>
-/* Master Admin gate: bina Firebase login + masterAdmin claim ke yeh page nahi khulta */
+/* Master Admin gate: masterAdmin claim ya verified Developer Portal session (Sau@123) se khulta hai */
 (function () {
   var CFG = {apiKey:'AIzaSyAwuFgPJIUavmRRzkHOz83FUP0EyfZETCU',authDomain:'orgdesk-fc207.firebaseapp.com',projectId:'orgdesk-fc207',storageBucket:'orgdesk-fc207.firebasestorage.app',messagingSenderId:'677150519977',appId:'1:677150519977:web:74de5f488494280d352fb8'};
-  function deny() { location.replace("prime-master-login.html"); }
+  function showPage() {
+    var s = document.getElementById("omGateHide"); if (s) s.remove();
+  }
+  function hasPortalPass() {
+    try {
+      return sessionStorage.getItem("om_dev_console_pass_ok") === "1" || localStorage.getItem("om_dev_console_pass_ok") === "1";
+    } catch (e) { return false; }
+  }
+  function deny() {
+    if (hasPortalPass()) return showPage();
+    location.replace("prime-master-login.html");
+  }
   try {
+    if (hasPortalPass()) showPage();
     if (typeof firebase === "undefined" || !firebase.auth) return deny();
     if (!firebase.apps.length) firebase.initializeApp(CFG);
     firebase.auth().onAuthStateChanged(async function (u) {
@@ -21,8 +33,10 @@
       try {
         var t = await u.getIdTokenResult(true);
         if (t && t.claims && t.claims.masterAdmin === true) {
-          var s = document.getElementById("omGateHide"); if (s) s.remove();
-        } else { await firebase.auth().signOut(); deny(); }
+          showPage();
+        } else if (!hasPortalPass()) {
+          deny();
+        }
       } catch (e) { deny(); }
     });
   } catch (e) { deny(); }
