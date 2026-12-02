@@ -136,23 +136,6 @@
           var isDemo = localStorage.getItem('om_demo_preview_active') === '1';
           var prevAmt = Number(localStorage.getItem('om_preview_plan_amount') || 0);
 
-          var isPrimeMasterLocal = (localStorage.getItem('om_prime_master_auth') === '1' || localStorage.getItem('om_is_master_admin') === '1');
-          if (isPrimeMasterLocal) {
-            publish({
-              uid: 'prime_master_local',
-              role: 'developer',
-              gymId: '__master__',
-              branchId: '',
-              isMasterAdmin: true,
-              planActive: true,
-              planName: 'Master Admin',
-              planAmount: 999,
-              email: '',
-              displayName: 'Prime Master'
-            });
-            return;
-          }
-
           if (locRole || ownerAcc || (prof && (prof.gymName || prof.orgName))) {
             var resolvedRole = locRole || 'owner';
             var resolvedGymId = (prof && (prof.gymId || prof.orgId)) || (ownerAcc && ownerAcc.email) || 'local_owner_gym';

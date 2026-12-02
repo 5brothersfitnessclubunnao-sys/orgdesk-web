@@ -7,6 +7,27 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<style id="omGateHide">html{visibility:hidden}</style>
+<script>
+/* Master Admin gate: bina Firebase login + masterAdmin claim ke yeh page nahi khulta */
+(function () {
+  var CFG = {apiKey:'AIzaSyAwuFgPJIUavmRRzkHOz83FUP0EyfZETCU',authDomain:'orgdesk-fc207.firebaseapp.com',projectId:'orgdesk-fc207',storageBucket:'orgdesk-fc207.firebasestorage.app',messagingSenderId:'677150519977',appId:'1:677150519977:web:74de5f488494280d352fb8'};
+  function deny() { location.replace("prime-master-login.html"); }
+  try {
+    if (typeof firebase === "undefined" || !firebase.auth) return deny();
+    if (!firebase.apps.length) firebase.initializeApp(CFG);
+    firebase.auth().onAuthStateChanged(async function (u) {
+      if (!u) return deny();
+      try {
+        var t = await u.getIdTokenResult(true);
+        if (t && t.claims && t.claims.masterAdmin === true) {
+          var s = document.getElementById("omGateHide"); if (s) s.remove();
+        } else { await firebase.auth().signOut(); deny(); }
+      } catch (e) { deny(); }
+    });
+  } catch (e) { deny(); }
+})();
+</script>
 <script src="realtime-sync.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}

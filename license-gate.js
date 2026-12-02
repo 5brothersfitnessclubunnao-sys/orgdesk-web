@@ -68,11 +68,13 @@
     setTimeout(function () { location.reload(); }, 2500);
   }
   window.submitPaymentAndRequestKey = function () {
-    var utr = (document.getElementById("paymentUtrInput").value || "").trim();
-    if (utr.length < 6) { msg("कृपया सही UTR / UPI Reference नंबर दर्ज करें!", "#e74c3c"); return; }
-    grant("utr", utr);
+    var utr = (document.getElementById("paymentUtrInput").value || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{8,30}$/.test(utr)) { msg("कृपया सही UTR / UPI Reference नंबर दर्ज करें!", "#e74c3c"); return; }
+    var p = planDays(), o = getOrg();
+    try { window.open("https://wa.me/919990954574?text=" + encodeURIComponent("🔔 New Upgrade Payment (Om Software)\nOrg: " + (o.orgName || o.gymName || "Gym") + "\nPhone: " + (o.phone || "N/A") + "\nUTR: " + utr + "\nPlan: " + p.days + " days / ₹" + p.amt), "_blank"); } catch (e) {}
+    msg("✅ Request Admin ko bhej di gayi. Payment verify hone ke baad Admin aapko License Key bhejega — use neeche \"License Key\" me daalkar activate karein.", "#2ecc71");
   };
-  window.fakePaymentTest = function () { grant("test", ""); };
+  window.fakePaymentTest = function () { msg("Test payment band hai. Asli payment karke Admin se key lein.", "#e74c3c"); };
   window.activateDirectKey = async function () {
     var el = document.getElementById("directLicenseKeyInput") || document.getElementById("lockedLicenseKeyInput");
     var key = (el && el.value || "").trim().toUpperCase();
@@ -107,7 +109,7 @@
       '<button onclick="submitPaymentAndRequestKey()" style="width:100%;background:#ffcc00;color:#000;font-weight:900;padding:12px;border:0;border-radius:8px;cursor:pointer;font-size:13px">Submit Payment &amp; Get Key 🚀</button>' +
       '<div id="upgradeMsg" style="margin-top:8px;font-size:12px;text-align:center;min-height:14px"></div>' +
       '<div style="margin-top:10px;border-top:1px dashed #2c2c35;padding-top:10px"><div style="font-size:11px;color:#aaa;margin-bottom:6px;text-align:center">पहले से License Key है?</div><input id="directLicenseKeyInput" placeholder="OM-BFC-2026-XXXX" style="width:100%;background:#0b0b0d;border:1.5px solid #2c2c35;color:#fff;padding:10px;border-radius:8px;font-size:12px;box-sizing:border-box;margin-bottom:6px"><button onclick="activateDirectKey()" style="width:100%;background:#2ecc71;color:#000;font-weight:900;padding:10px;border:0;border-radius:8px;cursor:pointer;font-size:12px">Key Activate करें ✔</button></div>' +
-      '<div style="margin-top:14px;text-align:center"><button onclick="fakePaymentTest()" style="background:none;border:1px dashed #666;color:#aaa;padding:7px 12px;border-radius:8px;font-size:10.5px;cursor:pointer">🧪 Test / Fake Payment (Instant Success)</button></div></div>';
+      '</div>';
     document.body.appendChild(d); omQr();
   }
   function lockIfExpired() {

@@ -13,7 +13,7 @@ if (!gymId || !plans[amount]) {
   console.error('Usage: node set-subscription.js GYM_ID 99|199|399|499|999');
   process.exit(1);
 }
-admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'bfc-gym-215ae' });
+admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'orgdesk-fc207' });
 admin.firestore().collection('subscriptions').doc(gymId).set({
   gymId, amount, name: plans[amount], status: 'active', activatedAt: admin.firestore.FieldValue.serverTimestamp(),
   activatedBy: 'masterAdmin'

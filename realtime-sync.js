@@ -167,6 +167,26 @@
     window.dispatchEvent(new CustomEvent("om:mode-changed", { detail: { mode: m } }));
   });
 
+  // ---- SaaS state (plans.html + developer-saas-admin.html) ----
+  // NOTE: abhi yeh sirf is phone/browser me rakha jata hai (LocalStorage). Alag phone ke beech nahi jata.
+  var SAAS_KEY = "om_saas_state_v1";
+  function readSaas() {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(SAAS_KEY) || "{}") || {}; } catch (e) { s = {}; }
+    s.customers = Array.isArray(s.customers) ? s.customers : [];
+    s.pendingRequests = Array.isArray(s.pendingRequests) ? s.pendingRequests : [];
+    s.extraFeatureRequests = Array.isArray(s.extraFeatureRequests) ? s.extraFeatureRequests : [];
+    s.cityStats = (s.cityStats && typeof s.cityStats === "object") ? s.cityStats : {};
+    s.udharDueByCustomer = (s.udharDueByCustomer && typeof s.udharDueByCustomer === "object") ? s.udharDueByCustomer : {};
+    ["downloadsCount", "purchasedCount", "appPurchaseIncome", "renewalCount"].forEach(function (k) { s[k] = Number(s[k] || 0); });
+    return s;
+  }
+  function writeSaas(s) {
+    try { localStorage.setItem(SAAS_KEY, JSON.stringify(s || {})); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("om:saas-changed", { detail: s })); } catch (e) {}
+    return s;
+  }
+
   window.omSync = {
     db: db,
     auth: auth,
@@ -176,7 +196,9 @@
     clearSessionOnLogout: clearSessionOnLogout,
     readLocalMembers: readLocalMembers,
     saveMembersRealtime: saveMembersRealtime,
-    syncWorkspaceStateToCloud: syncWorkspaceStateToCloud
+    syncWorkspaceStateToCloud: syncWorkspaceStateToCloud,
+    readSaas: readSaas,
+    writeSaas: writeSaas
   };
 
   startRealtimeWorkspaceListener();

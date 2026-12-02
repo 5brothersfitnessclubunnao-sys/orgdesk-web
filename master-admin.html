@@ -97,17 +97,12 @@ auth.onAuthStateChanged(async u=>{
         if(mDoc.exists) isMaster = true;
       }catch(e){}
     }
-    // Developer override — 5-tap MPIN flag (back redirect band)
-    if(!isMaster){
-      try{ if(localStorage.getItem('om_dev_master_access') === '1') isMaster = true; }catch(e){}
-    }
     if(!isMaster){
       alert('Master Admin access denied.');
       location.replace('index.html');
       return;
     }
-    const devMode = (function(){ try{ return localStorage.getItem('om_dev_master_access')==='1'; }catch(e){ return false; } })();
-    $('status').textContent = 'Verified Master Admin • Manual UPI approvals' + (devMode ? ' (Developer Mode)' : '');
+    $('status').textContent = 'Verified Master Admin • Manual UPI approvals';
     await loadAll();
     watchPendingPayments();
   }catch(e){
