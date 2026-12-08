@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Om Software — Master ERP</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080f;--surface:#0d111b;--card:#121826;--drawer:#0a0e16;--border:#1c2536;--gold:#ffaa00;--orange:#ff7a00;--red:#ff3344;--green:#00e676;--cyan:#00d2ff;--blue:#3b82f6;--purple:#a855f7;--text:#f1f5fb;--muted:#8490a8}
+body.light{--bg:#f3f5f9;--surface:#fff;--card:#f8fafc;--drawer:#fff;--border:#d6dee9;--text:#0f172a;--muted:#5b6b82}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:10px 10px 95px}
+.hide{display:none!important}
+
+/* Auth Screens */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg)}
+.auth-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:24px 18px;width:100%;max-width:420px}
+.auth-card h1{font-size:22px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.auth-card h1 span{color:var(--gold)}
+.auth-card .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tab{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+.auth-tab.on{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;border-color:var(--gold)}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;background:var(--card);border:1.5px solid var(--border);color:var(--text);padding:12px 13px;border-radius:11px;font-size:14px;margin-bottom:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input[readonly],select[disabled]{opacity:.7;cursor:not-allowed}
+.btn{border:none;border-radius:11px;padding:13px 16px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;-webkit-appearance:none}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000}
+.btn-green{background:var(--green);color:#000}
+.btn-cyan{background:var(--cyan);color:#000}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-red{background:rgba(255,51,68,.18);color:#ff6677;border:1px solid var(--red)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-full{width:100%}
+.auth-error{background:rgba(255,51,68,.15);color:#ff6677;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;font-weight:600}
+.auth-ok{background:rgba(0,230,118,.12);color:var(--green);padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;font-weight:600}
+
+.quick-roles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.quick-btn{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 7px;font-size:11px;font-weight:800;color:var(--text);cursor:pointer;text-align:center}
+.quick-btn span{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* Top bar */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
+.menu-btn{width:42px;height:42px;border-radius:12px;background:rgba(255,170,0,.12);border:1.5px solid var(--gold);color:var(--gold);font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:15px;font-weight:900;display:flex;align-items:center;gap:5px}
+.brand h1 span{color:var(--gold)}
+.brand p{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:6px}
+.pill{border-radius:10px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer;border:1.5px solid}
+.pill-theme{background:rgba(0,210,255,.12);border-color:var(--cyan);color:var(--cyan)}
+.pill-up{background:rgba(255,170,0,.15);border-color:var(--gold);color:var(--gold)}
+.pill-out{background:rgba(255,51,68,.12);border-color:var(--red);color:#ff6677}
+
+.biz-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,170,0,.12);border:1px solid var(--gold);color:var(--gold);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+
+.page-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.ptab{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:10px 4px;border-radius:11px;font-size:11px;font-weight:800;text-align:center;cursor:pointer}
+.ptab.on{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;border-color:var(--gold)}
+
+.desk{background:linear-gradient(90deg,rgba(255,51,68,.12),rgba(255,170,0,.08));border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;font-size:11.5px}
+.live{background:rgba(255,51,68,.2);color:#ff5566;border:1px solid var(--red);padding:3px 9px;border-radius:7px;font-weight:800}
+.sync{background:rgba(0,210,255,.15);color:var(--cyan);border:1px solid var(--cyan);padding:3px 9px;border-radius:7px;font-weight:800;cursor:pointer}
+
+.branch-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.branch-bar label{margin:0;font-size:11px;color:var(--cyan);white-space:nowrap}
+.branch-bar select{margin:0;padding:7px 10px;font-size:12px;font-weight:700;max-width:210px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:17px;font-weight:900;color:var(--gold);margin-bottom:2px}
+.stat span{font-size:10.5px;color:var(--muted);font-weight:600}
+
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 15px;margin-bottom:10px;cursor:pointer}
+.metric-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.metric-lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.chip{font-size:10px;font-weight:800;padding:3px 9px;border-radius:12px}
+.chip-b{background:rgba(59,130,246,.2);color:#60a5fa}
+.chip-t{background:rgba(0,188,212,.18);color:#22d3ee}
+.chip-g{background:rgba(16,185,129,.18);color:#34d399}
+.chip-o{background:rgba(255,170,0,.18);color:var(--gold)}
+.metric-val{font-size:24px;font-weight:900;margin-bottom:5px}
+.metric-foot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:15px 10px;text-align:center;cursor:pointer}
+.tile:active{border-color:var(--gold);transform:scale(.98)}
+.tile .idx{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.tile .ico{font-size:24px;margin-bottom:5px}
+.tile .ttl{font-size:12.5px;font-weight:800}
+
+.box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px}
+.box-title{font-size:14.5px;font-weight:800;margin-bottom:12px;color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:11px;padding:11px 13px;margin-bottom:8px;font-size:12.5px}
+.list.red{border-left-color:var(--red)}
+.list.green{border-left-color:var(--green)}
+.list.blue{border-left-color:var(--blue)}
+.list.cyan{border-left-color:var(--cyan)}
+.muted{color:var(--muted);font-size:11.5px}
+.b-tag{font-size:10px;background:rgba(0,210,255,.14);color:var(--cyan);padding:2px 7px;border-radius:7px;font-weight:700;margin-left:5px}
+
+.drawer-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100000}
+.drawer-ov.open{display:flex}
+.drawer{width:86%;max-width:370px;height:100%;background:var(--drawer);border-right:1.5px solid var(--border);padding:16px;overflow-y:auto}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.drawer-head h2{font-size:16px;font-weight:900;color:var(--gold)}
+.drawer-x{background:none;border:0;color:var(--red);font-size:26px;font-weight:900;cursor:pointer}
+.ctrl{width:100%;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:8px;color:var(--text);font-size:13px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer;text-align:left}
+
+.dock{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:8px 10px 10px;display:flex;justify-content:space-around;z-index:9000;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.dock button{background:none;border:0;color:var(--muted);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:60px}
+.dock button.on{color:var(--gold)}
+.dock button span:first-child{font-size:20px}
+
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:12px 22px;border-radius:30px;font-weight:800;font-size:13px;z-index:200000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+.qr-box{background:var(--card);border:2px dashed var(--gold);border-radius:14px;padding:18px;text-align:center;margin-bottom:14px}
+.qr-sim{width:100px;height:100px;margin:10px auto;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:44px;color:#000}
+
+.user-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:12.5px}
+.user-chip b{color:var(--gold)}
+.role-tag{font-size:10px;background:rgba(255,170,0,.15);color:var(--gold);padding:2px 8px;border-radius:8px;font-weight:800}
+
+.dev-panel{background:linear-gradient(135deg,rgba(156,92,255,.12),rgba(0,210,255,.08));border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.matrix-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.matrix-tbl th,.matrix-tbl td{border:1px solid var(--border);padding:6px 5px;text-align:center}
+.matrix-tbl th{background:var(--card);color:var(--gold);font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- Global Error Display (if any) -->
+<div id="runtimeAlert" style="display:none;position:fixed;top:0;left:0;right:0;background:#ff3344;color:#fff;padding:10px;font-size:12px;z-index:999999;text-align:center"></div>
+
+<!-- ==================== AUTH SCREENS ==================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h1>⚡ <span>Om</span> Software</h1>
+    <div class="sub">Master ERP · Multi-Branch · Strict RBAC</div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab on" id="tabLogin" onclick="switchAuth('login')">Login</button>
+      <button type="button" class="auth-tab" id="tabReg" onclick="switchAuth('register')">Register</button>
+    </div>
+
+    <div id="authError" class="auth-error hide"></div>
+    <div id="authOk" class="auth-ok hide"></div>
+
+    <!-- LOGIN -->
+    <div id="formLogin">
+      <label>Email / Mobile</label>
+      <input id="loginId" value="dev@omsoftware.com" placeholder="dev@omsoftware.com or 9876543210" autocomplete="username">
+      <label>Password</label>
+      <input id="loginPass" value="devmaster" type="password" placeholder="••••••••" autocomplete="current-password">
+      <button type="button" class="btn btn-gold btn-full" id="btnLogin" onclick="doLogin()">Login →</button>
+
+      <div style="margin-top:14px;font-size:11.5px;color:var(--muted);text-align:center;font-weight:700">👇 Direct 1-Click Fast Login:</div>
+      <div class="quick-roles">
+        <button type="button" class="quick-btn" onclick="directLogin('dev@omsoftware.com','devmaster')">⚡ Developer<span>Master SaaS</span></button>
+        <button type="button" class="quick-btn" onclick="directLogin('owner@demo.com','123456')">👑 Owner<span>Full Access</span></button>
+        <button type="button" class="quick-btn" onclick="directLogin('manager@demo.com','123456')">🏢 Manager<span>Branch 1 Only</span></button>
+        <button type="button" class="quick-btn" onclick="directLogin('accountant@demo.com','123456')">💰 Accountant<span>Finance/P&L</span></button>
+        <button type="button" class="quick-btn" onclick="directLogin('reception@demo.com','123456')">📋 Receptionist<span>Leads/Reg</span></button>
+        <button type="button" class="quick-btn" onclick="directLogin('staff@demo.com','123456')">🔒 Strict Staff<span>Check-in Only</span></button>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="formReg" class="hide">
+      <label>Your Name *</label>
+      <input id="regName" placeholder="Full Name">
+      <label>Email *</label>
+      <input id="regEmail" type="email" placeholder="you@email.com">
+      <label>Mobile *</label>
+      <input id="regPhone" type="tel" maxlength="10" placeholder="9876543210">
+      <label>Password *</label>
+      <input id="regPass" type="password" placeholder="Min 6 characters">
+      <label>Business / Institute Name *</label>
+      <input id="regBizName" placeholder="Your Business Name">
+      <label>Main Branch Name *</label>
+      <input id="regBranchName" placeholder="Main Branch" value="Main Branch">
+      <label>Business Type *</label>
+      <select id="regBizType">
+        <option value="gym">🏋️ Gym / Fitness Club</option>
+        <option value="school">🏫 School</option>
+        <option value="college">🎓 College / Institute</option>
+        <option value="car">🚗 Car Dealership</option>
+        <option value="general">🏢 General Business</option>
+      </select>
+      <button type="button" class="btn btn-green btn-full" onclick="doRegister()">Create Account & Tenant →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp" class="hide">
+  <div class="wrap">
+    <!-- Header -->
+    <div class="top-bar">
+      <button type="button" class="menu-btn" onclick="openDrawer()">☰</button>
+      <div class="brand">
+        <h1>⚡ <span>Om</span> Software</h1>
+        <p id="brandSub">Master ERP</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill pill-theme" onclick="toggleTheme()">Mode</button>
+        <button type="button" class="pill pill-up" id="btnTopUp" onclick="showPage('page4');openSection('secUpgrade')">↑</button>
+        <button type="button" class="pill pill-out" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="user-chip">
+      <div style="flex:1;min-width:0">
+        <div><b id="userName">—</b> <span class="role-tag" id="userRole">OWNER</span></div>
+        <div class="muted" id="userTenant">—</div>
+      </div>
+      <div class="biz-badge" id="bizBadge">🏋️ Gym</div>
+    </div>
+
+    <!-- Branch Selector / Locked Branch Bar -->
+    <div class="branch-bar" id="branchBar">
+      <label>🏢 BRANCH SCOPE:</label>
+      <select id="activeBranchSelect" onchange="changeActiveBranch(this.value)"></select>
+    </div>
+
+    <div class="page-tabs">
+      <button type="button" class="ptab on" id="ptab1" onclick="showPage('page1')">Live</button>
+      <button type="button" class="ptab" id="ptab2" onclick="showPage('page2')">Core</button>
+      <button type="button" class="ptab" id="ptab3" onclick="showPage('page3')">Ops</button>
+      <button type="button" class="ptab" id="ptab4" onclick="showPage('page4')">Tools</button>
+    </div>
+
+    <div class="desk">
+      <span class="live">● LIVE</span>
+      <span id="deskMonth">December 2026</span>
+      <span class="sync" onclick="refreshAll();toast('Synced ✓')">SYNC</span>
+    </div>
+
+    <!-- PAGE 1 LIVE -->
+    <div id="page1">
+      <div class="stats">
+        <div class="stat"><b id="sAtt">0</b><span id="lblSAtt">Today Check-in</span></div>
+        <div class="stat"><b id="sCol">₹0</b><span>Today Collection</span></div>
+        <div class="stat"><b id="sMem">0</b><span id="lblSMem">Active</span></div>
+      </div>
+      <div class="metric" id="cardAtt" onclick="openSection('secAttendance')">
+        <div class="metric-top"><span class="metric-lbl" id="mAttLbl">✅ ATTENDANCE</span><span class="chip chip-b">Today</span></div>
+        <div class="metric-val" id="mAtt">0</div>
+        <div class="metric-foot"><span id="attFootNote">Check-in & View</span><span>View →</span></div>
+      </div>
+      <div class="metric" id="cardFees" onclick="openSection('secPay')">
+        <div class="metric-top"><span class="metric-lbl" id="mFeesLbl">💳 COLLECTION</span><span class="chip chip-t">Total</span></div>
+        <div class="metric-val" id="mFees">₹0</div>
+        <div class="metric-foot"><span>Fees / Payments</span><span>→</span></div>
+      </div>
+      <div class="metric" id="cardReg" onclick="openSection('secReg')">
+        <div class="metric-top"><span class="metric-lbl" id="mRegLbl">📝 REGISTRATIONS</span><span class="chip chip-b">Total</span></div>
+        <div class="metric-val" id="mReg">0</div>
+        <div class="metric-foot"><span>All records</span><span>→</span></div>
+      </div>
+      <div class="metric" id="cardStaff" onclick="openSection('secStaff')">
+        <div class="metric-top"><span class="metric-lbl">👤 STAFF</span><span class="chip chip-g">Active</span></div>
+        <div class="metric-val" id="mStaff">0</div>
+        <div class="metric-foot"><span>Employees</span><span>→</span></div>
+      </div>
+      <div class="metric" id="cardProd" onclick="openSection('secProd')">
+        <div class="metric-top"><span class="metric-lbl" id="mProdLbl">📦 EXTRA SALES</span><span class="chip chip-t">Total</span></div>
+        <div class="metric-val" id="mProd">₹0</div>
+        <div class="metric-foot"><span>Products / Vehicles</span><span>→</span></div>
+      </div>
+      <div class="metric" id="cardCash" onclick="openSection('secPnL')">
+        <div class="metric-top"><span class="metric-lbl">💰 CASH / ONLINE</span><span class="chip chip-o">Breakdown</span></div>
+        <div class="metric-val" id="mCash" style="color:var(--gold);font-size:19px">₹0 / ₹0</div>
+        <div class="metric-foot"><span>Full P&L</span><span>→</span></div>
+      </div>
+      <div class="metric" id="cardExp" onclick="openSection('secExp')">
+        <div class="metric-top"><span class="metric-lbl">🧾 EXPENSES</span><span class="chip chip-b">Bills</span></div>
+        <div class="metric-val" id="mExp" style="color:var(--red)">₹0</div>
+        <div class="metric-foot"><span>All expenses</span><span>→</span></div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 CORE -->
+    <div id="page2" class="hide">
+      <div class="grid2">
+        <div class="box" id="coreBoxReg" style="cursor:pointer" onclick="openSection('secReg')"><div style="font-weight:800;font-size:14px" id="coreReg">📝 New Registration</div><div class="muted">Add record</div></div>
+        <div class="box" id="coreBoxAtt" style="cursor:pointer" onclick="openSection('secAttendance')"><div style="font-weight:800;font-size:14px">✅ Attendance</div><div class="muted" id="coreAttSub">Check-in & View</div></div>
+      </div>
+      <div class="grid2">
+        <div class="box" id="coreBoxStaff" style="cursor:pointer" onclick="openSection('secStaff')"><div style="font-weight:800;font-size:14px">👤 Staff</div><div class="muted">Manage staff</div></div>
+        <div class="box" id="coreBoxLeave" style="cursor:pointer" onclick="openSection('secLeave')"><div style="font-weight:800;font-size:14px">📅 Leave</div><div class="muted">Apply / view leave</div></div>
+      </div>
+      <div class="grid2" id="coreExtra"></div>
+      <div class="box" id="coreBoxSal" style="cursor:pointer" onclick="openSection('secSalary')"><div style="font-weight:800;font-size:14px">💰 Salary Slip</div><div class="muted" id="coreSalSub">Slips & Auto Route</div></div>
+      <div class="box" id="coreBoxImp" style="cursor:pointer" onclick="openSection('secImport')"><div style="font-weight:800;font-size:14px">📥 Old Data Upload</div><div class="muted">Bulk import + Auto route</div></div>
+      <button type="button" class="btn btn-gold btn-full" id="btnExportCore" onclick="exportCSV()">📥 Export CSV / Excel</button>
+    </div>
+
+    <!-- PAGE 3 OPS -->
+    <div id="page3" class="hide">
+      <div class="box-title">Operations</div>
+      <div class="grid2">
+        <div class="box" id="opsBoxPay" style="cursor:pointer" onclick="openSection('secPay')"><b id="opsPay">Payments</b><div class="muted">Collect</div></div>
+        <div class="box" id="opsBoxEnq" style="cursor:pointer" onclick="openSection('secEnq')"><b>Enquiry / Lead</b><div class="muted">Tracker</div></div>
+      </div>
+      <div class="grid2">
+        <div class="box" id="opsBoxPend" style="cursor:pointer" onclick="openSection('secPending')"><b>Pending Dues</b><div class="muted">WhatsApp</div></div>
+        <div class="box" id="opsBoxExp" style="cursor:pointer" onclick="openSection('secExp')"><b>Expenses</b><div class="muted">Bills</div></div>
+      </div>
+      <div class="grid2" id="opsExtra"></div>
+      <div class="grid2">
+        <div class="box" id="opsBoxPnl" style="cursor:pointer" onclick="openSection('secPnL')"><b>P&L</b><div class="muted">Profit</div></div>
+        <div class="box" id="opsBoxExpCsv" style="cursor:pointer" onclick="exportCSV()"><b>Excel</b><div class="muted">Backup</div></div>
+      </div>
+    </div>
+
+    <!-- PAGE 4 TOOLS -->
+    <div id="page4" class="hide">
+      <div class="stats">
+        <div class="stat"><b id="p4Col">₹0</b><span>Collection</span></div>
+        <div class="stat"><b id="p4Reg">0</b><span id="p4RegLbl">Records</span></div>
+        <div class="stat"><b id="p4Att">0</b><span>Attendance</span></div>
+      </div>
+      <div class="grid2" id="gridTools"></div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div id="workspace" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button type="button" class="pill pill-theme" onclick="closeWS()">← Back</button>
+        <span class="chip chip-g" id="wsBadge">Module</span>
+      </div>
+
+      <!-- REG -->
+      <div id="secReg" class="box hide">
+        <div class="box-title" id="secRegTitle">New Registration</div>
+        <form onsubmit="addReg(event)">
+          <div class="row2">
+            <div><label id="lblName">Name *</label><input id="rName" required></div>
+            <div><label>Mobile *</label><input id="rPhone" type="tel" maxlength="10" required></div>
+          </div>
+          <div class="row2">
+            <div><label id="lblBase">Amount (₹) *</label><input id="rBase" type="number" required></div>
+            <div><label>Paid Now (₹) *</label><input id="rPaid" type="number" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Plan / Category</label><select id="rPlan"></select></div>
+            <div><label>Mode</label><select id="rMode"><option>Cash</option><option>Online</option></select></div>
+          </div>
+          <div id="rBranchWrap">
+            <label>Branch *</label>
+            <select id="rBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">+ Save</button>
+        </form>
+        <div id="regList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- ATTENDANCE (Strict Staff Mode Ready) -->
+      <div id="secAttendance" class="box hide">
+        <div class="box-title">Attendance + Check-In</div>
+        <div class="list cyan" id="staffStrictBanner" style="display:none">
+          <b>🔒 Strict Staff Attendance Mode:</b> Aap sirf apni Check-In mark kar sakte hain aur apni attendance dekh sakte hain. Edit, delete ya dusre ki attendance mark/edit karna strictly band hai.
+        </div>
+        <div class="qr-box" id="qrBoxArea">
+          <div style="font-size:32px">📱</div>
+          <div style="font-weight:800;margin:6px 0 4px">Fast Check-in</div>
+          <div class="qr-sim">⬛</div>
+          <button type="button" class="btn btn-cyan" id="btnSimQR" style="margin-top:8px" onclick="simQR()">Simulate QR</button>
+        </div>
+        <form onsubmit="markAtt(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="aName" required></div>
+            <div><label>Role</label><select id="aRole"><option>Member</option><option>Staff</option><option>Accountant</option><option>Receptionist</option></select></div>
+          </div>
+          <div id="aBranchWrap">
+            <label>Branch *</label>
+            <select id="aBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-green btn-full" id="btnMarkAtt">✓ Mark Check-In (View Only After Save)</button>
+        </form>
+        <div id="attList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- STAFF -->
+      <div id="secStaff" class="box hide">
+        <div class="box-title">Staff / Employee Directory</div>
+        <div class="muted" style="margin-bottom:10px">Staff + branch + role + latest salary yahan dikhta hai.</div>
+        <form onsubmit="addStaff(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="sName" required></div>
+            <div><label>Role</label>
+              <select id="sDept"><option>Manager</option><option>Accountant</option><option>Receptionist</option><option>Teacher / Trainer</option><option>Sales</option><option>Support</option><option>Other</option></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div><label>Mobile *</label><input id="sPhone" type="tel" maxlength="10" required></div>
+            <div><label>Base Salary (₹)</label><input id="sSal" type="number"></div>
+          </div>
+          <div id="sBranchWrap">
+            <label>Assigned Branch *</label>
+            <select id="sBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-cyan btn-full">+ Add Staff</button>
+        </form>
+        <button type="button" class="btn btn-gold btn-full" style="margin-top:10px" onclick="openSection('secImport')">📥 Bulk / Old Staff Upload</button>
+        <div id="staffList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- LEAVE -->
+      <div id="secLeave" class="box hide">
+        <div class="box-title">Leave Application</div>
+        <form onsubmit="addLeave(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="lName" required></div>
+            <div><label>Date *</label><input id="lDate" type="date" required></div>
+          </div>
+          <label>Reason</label><input id="lReason">
+          <div id="lBranchWrap">
+            <label>Branch *</label>
+            <select id="lBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Submit Leave</button>
+        </form>
+        <div id="leaveList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- SALARY -->
+      <div id="secSalary" class="box hide">
+        <div class="box-title">Salary Slip Generator & View</div>
+        <form id="formSalary" onsubmit="addSalary(event)">
+          <div class="row2">
+            <div><label>Employee Name *</label><input id="salName" required placeholder="Staff name"></div>
+            <div><label>Net Paid (₹) *</label><input id="salAmt" type="number" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Month</label><input id="salMonth" type="month"></div>
+            <div><label>Payment Mode</label><select id="salMode"><option>Cash</option><option>Online</option><option>Bank Transfer</option></select></div>
+          </div>
+          <div id="salBranchWrap">
+            <label>Branch *</label>
+            <select id="salBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-green btn-full">Generate & Auto-Route Salary Slip</button>
+        </form>
+        <button type="button" class="btn btn-cyan btn-full" id="btnSalImp" style="margin-top:10px" onclick="openSection('secImport')">📥 Bulk / Old Salary Upload</button>
+        <div id="salList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- PAY -->
+      <div id="secPay" class="box hide">
+        <div class="box-title" id="secPayTitle">Collect Payment</div>
+        <form onsubmit="addPay(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="pName" required></div>
+            <div><label>Mobile *</label><input id="pPhone" type="tel" maxlength="10" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Paid (₹) *</label><input id="pPaid" type="number" required></div>
+            <div><label>Due (₹)</label><input id="pDue" type="number" value="0"></div>
+          </div>
+          <div class="row2">
+            <div><label>Mode</label><select id="pMode"><option>Cash</option><option>Online</option></select></div>
+            <div><label>Status</label><select id="pStatus"><option>Paid</option><option>Pending</option></select></div>
+          </div>
+          <div id="pBranchWrap">
+            <label>Branch *</label>
+            <select id="pBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-green btn-full">Save Payment</button>
+        </form>
+        <div id="payList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- PENDING -->
+      <div id="secPending" class="box hide">
+        <div class="box-title" style="color:var(--red)">Pending Dues + WhatsApp</div>
+        <div id="pendList"></div>
+      </div>
+
+      <!-- PRODUCT -->
+      <div id="secProd" class="box hide">
+        <div class="box-title" id="secProdTitle">Product / Extra Sales</div>
+        <form onsubmit="addProd(event)">
+          <div class="row2">
+            <div><label>Customer *</label><input id="prName" required></div>
+            <div><label>Mobile *</label><input id="prPhone" type="tel" maxlength="10" required></div>
+          </div>
+          <div class="row2">
+            <div><label id="lblItem">Item *</label><input id="prItem" required></div>
+            <div><label>Total (₹) *</label><input id="prTot" type="number" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Paid (₹) *</label><input id="prPaid" type="number" required></div>
+            <div><label>Promise Date</label><input id="prDate" type="date"></div>
+          </div>
+          <div id="prBranchWrap">
+            <label>Branch *</label>
+            <select id="prBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Save Bill</button>
+        </form>
+        <div id="prodList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- ENQUIRY -->
+      <div id="secEnq" class="box hide">
+        <div class="box-title">Enquiry / Lead</div>
+        <form onsubmit="addEnq(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="eName" required></div>
+            <div><label>Mobile *</label><input id="ePhone" type="tel" maxlength="10" required></div>
+          </div>
+          <label>Note</label><input id="eNote">
+          <div id="eBranchWrap">
+            <label>Branch *</label>
+            <select id="eBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-cyan btn-full">Add Lead</button>
+        </form>
+        <div id="enqList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- EXP -->
+      <div id="secExp" class="box hide">
+        <div class="box-title">Expenses</div>
+        <form onsubmit="addExp(event)">
+          <div class="row2">
+            <div><label>Title *</label><input id="xTitle" required></div>
+            <div><label>Amount (₹) *</label><input id="xAmt" type="number" required></div>
+          </div>
+          <div id="xBranchWrap">
+            <label>Branch *</label>
+            <select id="xBranch"></select>
+          </div>
+          <button type="submit" class="btn btn-red btn-full">Save Expense</button>
+        </form>
+        <div id="expList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- PNL -->
+      <div id="secPnL" class="box hide">
+        <div class="box-title">P&L Summary</div>
+        <div id="pnlBox"></div>
+      </div>
+
+      <!-- WORKOUT -->
+      <div id="secWorkout" class="box hide">
+        <div class="box-title">🏋️ Workout Plans</div>
+        <form onsubmit="addWO(event)">
+          <div class="row2">
+            <div><label>Member *</label><input id="wName" required></div>
+            <div><label>Plan</label><select id="wPlan"><option>Beginner</option><option>PPL</option><option>Upper Lower</option><option>Strength</option><option>Fat Loss</option><option>Custom</option></select></div>
+          </div>
+          <label>Notes</label><textarea id="wNotes" rows="2"></textarea>
+          <button type="submit" class="btn btn-gold btn-full">Assign</button>
+        </form>
+        <div id="woList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- DIET / COURSE -->
+      <div id="secDiet" class="box hide">
+        <div class="box-title" id="secDietTitle">🥗 Diet / Course Plan</div>
+        <form onsubmit="addDiet(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="dName" required></div>
+            <div><label>Goal / Type</label><select id="dGoal"><option>Muscle Gain</option><option>Fat Loss</option><option>Maintenance</option><option>Custom</option></select></div>
+          </div>
+          <label>Details</label><textarea id="dNotes" rows="2"></textarea>
+          <button type="submit" class="btn btn-green btn-full">Assign</button>
+        </form>
+        <div id="dietList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- TRAINER MAP -->
+      <div id="secMap" class="box hide">
+        <div class="box-title" id="secMapTitle">Assign Trainer / Teacher</div>
+        <form onsubmit="addMap(event)">
+          <div class="row2">
+            <div><label id="lblMapMem">Member *</label><input id="mMem" required></div>
+            <div><label>Assign To *</label><select id="mTo" required></select></div>
+          </div>
+          <button type="submit" class="btn btn-cyan btn-full">Map</button>
+        </form>
+        <div id="mapList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- SHIFT -->
+      <div id="secShift" class="box hide">
+        <div class="box-title">📅 Shift / Roster</div>
+        <form id="formShift" onsubmit="addShift(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="shName" required></div>
+            <div><label>Date *</label><input id="shDate" type="date" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Slot</label><select id="shSlot"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Full Day</option></select></div>
+            <div><label>Role</label><input id="shRole"></div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Add Shift</button>
+        </form>
+        <div id="shiftList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div id="secInv" class="box hide">
+        <div class="box-title">🚗 Inventory / Vehicles</div>
+        <form onsubmit="addInv(event)">
+          <div class="row2">
+            <div><label>Item / Model *</label><input id="iName" required></div>
+            <div><label>Price (₹) *</label><input id="iPrice" type="number" required></div>
+          </div>
+          <div class="row2">
+            <div><label>Status</label><select id="iStatus"><option>Available</option><option>Sold</option><option>Booked</option><option>Service</option></select></div>
+            <div><label>Notes</label><input id="iNotes"></div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Add</button>
+        </form>
+        <div id="invList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- MANAGE USERS & BRANCHES (RBAC + Multi-Branch) -->
+      <div id="secUsers" class="box hide">
+        <div class="box-title">👥 Manage Users, Roles & Branches</div>
+        <div class="muted" style="margin-bottom:10px">Owner yahan Manager, Accountant, Receptionist aur Staff ko login + branch assign kar sakta hai.</div>
+
+        <div class="list" style="margin-bottom:12px">
+          <b>Active Role Matrix:</b>
+          <table class="matrix-tbl">
+            <thead>
+              <tr><th>Role</th><th>Scope</th><th>Access</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Owner</b></td><td>All Branches</td><td>Full ERP + Users + Branches</td></tr>
+              <tr><td><b>Manager</b></td><td>Own Branch</td><td>Branch Ops, Staff, Reg, Pay, Reports</td></tr>
+              <tr><td><b>Accountant</b></td><td>All/Branch Fin</td><td>Fees, Pending, Expenses, Salary, P&L</td></tr>
+              <tr><td><b>Receptionist</b></td><td>Own Branch</td><td>Reg, Check-in, Leads, Fee Collect</td></tr>
+              <tr><td><b>Staff</b></td><td>Own Branch</td><td>Strict View-Only + Self Check-In/Leave/Salary</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form onsubmit="addUser(event)">
+          <div class="row2">
+            <div><label>Name *</label><input id="uName" required></div>
+            <div><label>Role *</label>
+              <select id="uRole">
+                <option value="manager">Manager (Branch Scoped)</option>
+                <option value="accountant">Accountant (Finance)</option>
+                <option value="receptionist">Receptionist (Front Desk)</option>
+                <option value="staff">Staff (Strict View + Self Check-In)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div><label>Email / Login ID *</label><input id="uEmail" required placeholder="role@business.com"></div>
+            <div><label>Password *</label><input id="uPass" type="password" required placeholder="Min 6 chars"></div>
+          </div>
+          <div class="row2">
+            <div><label>Mobile</label><input id="uPhone" type="tel" maxlength="10"></div>
+            <div><label>Assign Branch *</label><select id="uBranch"></select></div>
+          </div>
+          <button type="submit" class="btn btn-cyan btn-full">+ Create Role Login</button>
+        </form>
+        <div id="usersList" style="margin-top:14px"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+        <div class="box-title">🏢 Add New Branch</div>
+        <form onsubmit="addBranch(event)">
+          <div class="row2">
+            <div><label>Branch Name *</label><input id="newBranchName" placeholder="e.g. Branch 2 - Civil Lines" required></div>
+            <div><label>City / Location</label><input id="newBranchCity" placeholder="Unnao / Kanpur"></div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">+ Add Branch</button>
+        </form>
+        <div id="branchList" style="margin-top:12px"></div>
+      </div>
+
+      <!-- SMART IMPORT / OLD DATA CENTER -->
+      <div id="secImport" class="box hide">
+        <div class="box-title">📥 Smart Old Data Upload Center</div>
+        <div class="muted" style="margin-bottom:12px">Purana data yahan se upload karo. Selected branch ke hisaab se auto-route hoga.</div>
+
+        <label>Data Type Select karo</label>
+        <select id="impType">
+          <option value="staff">Staff / Employees (Name, Role, Mobile, Salary)</option>
+          <option value="salary">Salary Slips (Name, Amount, Month)</option>
+          <option value="reg">Members / Students / Customers</option>
+          <option value="pay">Payments / Fees</option>
+          <option value="att">Attendance</option>
+          <option value="exp">Expenses</option>
+        </select>
+
+        <label style="margin-top:10px">Data Paste karo (har line pe ek record)</label>
+        <div class="muted" style="margin-bottom:6px">Format example:<br>
+          Staff → Rahul Sharma, Trainer, 9876543210, 15000<br>
+          Salary → Rahul Sharma, 15000, 2026-12<br>
+          Member → Amit Kumar, 9876501234, Regular, 500
+        </div>
+        <textarea id="impData" rows="7" placeholder="Har line pe ek record paste karo..."></textarea>
+
+        <button type="button" class="btn btn-gold btn-full" onclick="smartImport()">🚀 Smart Upload & Auto-Route</button>
+        <div id="impResult" style="margin-top:12px"></div>
+      </div>
+
+      <!-- SETUP -->
+      <div id="secSetup" class="box hide">
+        <div class="box-title">Business & Branch Setup</div>
+        <label>Business Name</label>
+        <input id="cfgName" placeholder="Your Business">
+        <label>Business Type</label>
+        <select id="cfgType">
+          <option value="gym">🏋️ Gym</option>
+          <option value="school">🏫 School</option>
+          <option value="college">🎓 College</option>
+          <option value="car">🚗 Car Dealership</option>
+          <option value="general">🏢 General</option>
+        </select>
+        <button type="button" class="btn btn-gold btn-full" onclick="saveSetup()">Save Setup</button>
+        <div class="row2" style="margin-top:12px">
+          <button type="button" class="btn btn-cyan" onclick="exportCSV()">Export CSV</button>
+          <button type="button" class="btn btn-green" onclick="openSection('secImport')">📥 Old Data Upload</button>
+        </div>
+      </div>
+
+      <!-- UPGRADE -->
+      <div id="secUpgrade" class="box hide">
+        <div class="box-title">Upgrade Plan</div>
+        <label>Plan</label>
+        <select id="upPlan"><option>Starter — ₹99</option><option>Growth — ₹299</option><option>Pro Master — ₹599</option></select>
+        <label>UTR / Ref</label>
+        <input id="upUtr" placeholder="12-digit UTR">
+        <button type="button" class="btn btn-gold btn-full" onclick="toast('Upgrade request sent to developer')">Send Request</button>
+      </div>
+
+      <!-- DEVELOPER PANEL -->
+      <div id="secDev" class="box hide">
+        <div class="box-title">🛠️ Developer SaaS Control Panel</div>
+
+        <div class="stats" style="margin-bottom:14px">
+          <div class="stat"><b id="devDownloads">0</b><span>Total Downloads</span></div>
+          <div class="stat"><b id="devPaid">0</b><span>Paid Customers</span></div>
+          <div class="stat"><b id="devActive">0</b><span>Active Tenants</span></div>
+        </div>
+        <div class="stats" style="margin-bottom:14px">
+          <div class="stat"><b id="devRevenue" style="color:var(--green)">₹0</b><span>Total Revenue</span></div>
+          <div class="stat"><b id="devProfit" style="color:var(--gold)">₹0</b><span>Net Profit</span></div>
+          <div class="stat"><b id="devLoss" style="color:var(--red)">₹0</b><span>Expenses / Loss</span></div>
+        </div>
+
+        <div class="dev-panel">
+          <div style="font-weight:800;margin-bottom:6px">SaaS Overview</div>
+          <div class="muted" id="devStats">Loading...</div>
+        </div>
+
+        <div class="box-title" style="margin-top:16px">🔑 Licence Keys Management</div>
+        <form onsubmit="addLicence(event)" style="margin-bottom:12px">
+          <div class="row2">
+            <div><label>Tenant / Business Name</label><input id="licTenant" placeholder="Business name" required></div>
+            <div><label>Plan</label>
+              <select id="licPlan"><option>Starter ₹99</option><option>Growth ₹299</option><option>Pro Master ₹599</option><option>Lifetime</option></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div><label>Licence Key</label><input id="licKey" placeholder="Auto or custom key"></div>
+            <div><label>Valid Till</label><input id="licValid" type="date"></div>
+          </div>
+          <button type="submit" class="btn btn-cyan btn-full">+ Issue / Save Licence</button>
+        </form>
+        <div id="licList"></div>
+
+        <div class="box-title" style="margin-top:16px">🏢 All Tenants / Customers</div>
+        <div id="devTenants"></div>
+
+        <div class="box-title" style="margin-top:16px">📊 Reports</div>
+        <div class="row2">
+          <button type="button" class="btn btn-gold" onclick="genReport('monthly')">Monthly Report</button>
+          <button type="button" class="btn btn-green" onclick="genReport('annual')">Annual Report</button>
+        </div>
+        <div id="reportBox" style="margin-top:12px"></div>
+
+        <div class="box-title" style="margin-top:16px">💸 SaaS Side Expenses (Server, Ads etc.)</div>
+        <form onsubmit="addSaaSExp(event)">
+          <div class="row2">
+            <div><label>Title</label><input id="saasExpTitle" placeholder="Server / Ads / Domain" required></div>
+            <div><label>Amount (₹)</label><input id="saasExpAmt" type="number" required></div>
+          </div>
+          <button type="submit" class="btn btn-red btn-full">Add SaaS Expense</button>
+        </form>
+        <div id="saasExpList" style="margin-top:10px"></div>
+
+        <button type="button" class="btn btn-red btn-full" style="margin-top:16px" onclick="if(confirm('Clear ALL data? This cannot be undone.')){safeStorage.clear();location.reload()}">⚠ Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER -->
+  <div class="drawer-ov" id="drawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>Control Menu</h2>
+        <button type="button" class="drawer-x" onclick="closeDrawer()">×</button>
+      </div>
+      <div id="drawerList"></div>
+    </div>
+  </div>
+
+  <!-- DOCK -->
+  <div class="dock">
+    <button type="button" class="on" id="d1" onclick="showPage('page1')"><span>🏠</span><span>Live</span></button>
+    <button type="button" id="d2" onclick="showPage('page2')"><span>⚙️</span><span>Core</span></button>
+    <button type="button" id="d3" onclick="showPage('page3')"><span>📊</span><span>Ops</span></button>
+    <button type="button" id="d4" onclick="showPage('page4')"><span>🛠️</span><span>Tools</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Global Error Handler to catch any silent Android WebView crashes
+window.onerror = function(msg, url, line) {
+  var a = document.getElementById('runtimeAlert');
+  if(a){ a.style.display = 'block'; a.innerHTML = '⚠️ JS Note: ' + msg + ' (Line ' + line + ')'; }
+};
+
+/* ===================== BULLETPROOF STORAGE ADAPTER ===================== */
+// On Android WebView or file:/// schemes, window.localStorage often throws SecurityError.
+// This memory fallback guarantees that all clicks and forms work seamlessly without stopping!
+const memStore = {};
+const safeStorage = {
+  getItem: function(k){
+    try {
+      if(window.localStorage) return window.localStorage.getItem(k);
+    } catch(e){}
+    return memStore[k] || null;
+  },
+  setItem: function(k, v){
+    try {
+      if(window.localStorage) { window.localStorage.setItem(k, v); return; }
+    } catch(e){}
+    memStore[k] = String(v);
+  },
+  removeItem: function(k){
+    try {
+      if(window.localStorage) { window.localStorage.removeItem(k); return; }
+    } catch(e){}
+    delete memStore[k];
+  },
+  clear: function(){
+    try {
+      if(window.localStorage) { window.localStorage.clear(); return; }
+    } catch(e){}
+    for(var k in memStore) delete memStore[k];
+  }
+};
+
+/* ===================== CONSTANTS & HELPERS ===================== */
+const BIZ = {
+  gym:     {name:'Gym', icon:'🏋️', rec:'Member', fee:'Fees', prod:'Supplement', plans:['Regular','Student','Trial','Premium'], extra:[['🏋️ Workout','secWorkout'],['🥗 Diet','secDiet'],['Assign Trainer','secMap'],['Shift','secShift']]},
+  school:  {name:'School', icon:'🏫', rec:'Student', fee:'Fees', prod:'Extra', plans:['Class 1-5','Class 6-8','Class 9-10','Class 11-12'], extra:[['📅 Timetable','secShift'],['Assign Teacher','secMap'],['Study Plan','secDiet']]},
+  college: {name:'College', icon:'🎓', rec:'Student', fee:'Fees', prod:'Material', plans:['1st Year','2nd Year','3rd Year','Final','Diploma'], extra:[['📅 Timetable','secShift'],['Assign Faculty','secMap'],['Course','secDiet']]},
+  car:     {name:'Car Dealership', icon:'🚗', rec:'Customer', fee:'Payment', prod:'Vehicle', plans:['New Car','Used Car','Service','Insurance'], extra:[['🚗 Inventory','secInv'],['Sales Exec','secMap'],['Service','secShift']]},
+  general: {name:'Business', icon:'🏢', rec:'Customer', fee:'Payment', prod:'Product', plans:['Standard','Premium','Wholesale','Custom'], extra:[['📦 Products','secProd'],['Staff Map','secMap'],['Roster','secShift']]}
+};
+
+const $ = id => document.getElementById(id);
+const num = v => { const n = Number(v); return isNaN(n)?0:n; };
+const rs = v => '₹' + Math.round(num(v)).toLocaleString('en-IN');
+const today = () => new Date().toISOString().slice(0,10);
+const nowTime = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const toast = msg => { 
+  const t=$('toast'); 
+  if(!t) return;
+  t.textContent=msg; 
+  t.classList.add('show'); 
+  clearTimeout(window._t); 
+  window._t=setTimeout(()=>t.classList.remove('show'),2300); 
+};
+
+function get(k){ try{return JSON.parse(safeStorage.getItem(k)||'[]')}catch(e){return[]} }
+function set(k,v){ safeStorage.setItem(k, JSON.stringify(v)); }
+function getObj(k){ try{return JSON.parse(safeStorage.getItem(k)||'null')}catch(e){return null} }
+function setObj(k,v){ safeStorage.setItem(k, JSON.stringify(v)); }
+
+/* ===================== ROLE & RBAC ENGINE ===================== */
+const PERMS = {
+  developer:    ['all'],
+  owner:        ['dashboard','reg','att','staff','leave','salary','pay','pending','prod','enq','exp','pnl','workout','diet','map','shift','inv','setup','upgrade','import','users','branches','export'],
+  manager:      ['dashboard','reg','att','staff','leave','salary','pay','pending','prod','enq','exp','pnl','workout','diet','map','shift','inv','import','export'],
+  accountant:   ['dashboard','pay','pending','exp','pnl','salary','export'],
+  receptionist: ['dashboard','reg','att','pay','pending','enq'],
+  staff:        ['dashboard','att_self','leave_self','salary_own','shift_view']
+};
+
+function roleKey(){ return (SESSION?.role || 'staff').toLowerCase(); }
+function isOwner(){ return ['owner','developer'].includes(roleKey()); }
+function isManager(){ return roleKey() === 'manager'; }
+function isAccountant(){ return roleKey() === 'accountant'; }
+function isReceptionist(){ return roleKey() === 'receptionist'; }
+function isStaff(){ return roleKey() === 'staff'; }
+
+function can(perm){
+  if(!SESSION) return false;
+  const r = roleKey();
+  if(r === 'developer' || r === 'owner') return true;
+  const list = PERMS[r] || [];
+  if(list.includes('all') || list.includes(perm)) return true;
+  if(perm === 'att' && list.includes('att_self')) return true;
+  if(perm === 'leave' && list.includes('leave_self')) return true;
+  if(perm === 'salary' && list.includes('salary_own')) return true;
+  if(perm === 'shift' && list.includes('shift_view')) return true;
+  return false;
+}
+
+function canEdit(perm){
+  if(!SESSION) return false;
+  const r = roleKey();
+  if(r === 'developer' || r === 'owner') return true;
+  if(r === 'manager') return can(perm);
+  if(r === 'accountant') return ['pay','pending','exp','salary'].includes(perm);
+  if(r === 'receptionist') return ['reg','att','pay','enq'].includes(perm);
+  if(r === 'staff') return ['att_self','leave_self'].includes(perm);
+  return false;
+}
+
+/* ===================== BRANCH ENGINE ===================== */
+function tid(){ return SESSION ? SESSION.tenantId : 'NONE'; }
+
+function getBranches(){
+  const branches = get('OMS_BRANCHES').filter(b => b.tenantId === tid());
+  if(!branches.length){
+    const def = [{id:'BR_MAIN', tenantId:tid(), name:'Main Branch', city:'HQ'}];
+    const all = get('OMS_BRANCHES').concat(def);
+    set('OMS_BRANCHES', all);
+    return def;
+  }
+  return branches;
+}
+
+function branchName(branchId){
+  if(!branchId || branchId === 'ALL') return 'All Branches';
+  const b = getBranches().find(x => x.id === branchId);
+  return b ? b.name : branchId;
+}
+
+function effectiveBranchFilter(){
+  if(!SESSION) return 'ALL';
+  if(isManager() || isReceptionist() || isStaff()){
+    return SESSION.branchId || 'BR_MAIN';
+  }
+  return SESSION.activeBranch || 'ALL';
+}
+
+function defaultWriteBranch(){
+  if(!SESSION) return 'BR_MAIN';
+  if(isManager() || isReceptionist() || isStaff()){
+    return SESSION.branchId || 'BR_MAIN';
+  }
+  const cur = SESSION.activeBranch;
+  if(cur && cur !== 'ALL') return cur;
+  const branches = getBranches();
+  return branches[0]?.id || 'BR_MAIN';
+}
+
+function populateBranchSelects(){
+  const branches = getBranches();
+  const selMain = $('activeBranchSelect');
+  if(selMain){
+    if(isManager() || isReceptionist() || isStaff()){
+      const lockedId = SESSION.branchId || 'BR_MAIN';
+      const bObj = branches.find(x => x.id === lockedId) || {id:lockedId, name:branchName(lockedId)};
+      selMain.innerHTML = `<option value="${bObj.id}">${bObj.name} (Locked)</option>`;
+      selMain.value = bObj.id;
+      selMain.disabled = true;
+    } else {
+      selMain.disabled = false;
+      const cur = SESSION.activeBranch || 'ALL';
+      selMain.innerHTML = `<option value="ALL">🌐 All Branches (${branches.length})</option>` +
+        branches.map(b => `<option value="${b.id}">🏢 ${b.name}${b.city?' · '+b.city:''}</option>`).join('');
+      selMain.value = (cur === 'ALL' || branches.some(b=>b.id===cur)) ? cur : 'ALL';
+    }
+  }
+
+  const formSelectIds = ['rBranch','aBranch','sBranch','lBranch','salBranch','pBranch','prBranch','eBranch','xBranch','uBranch'];
+  const defBr = defaultWriteBranch();
+  formSelectIds.forEach(id => {
+    const el = $(id);
+    if(!el) return;
+    if(id !== 'uBranch' && (isManager() || isReceptionist() || isStaff())){
+      const lockedId = SESSION.branchId || 'BR_MAIN';
+      const bObj = branches.find(x => x.id === lockedId) || {id:lockedId, name:branchName(lockedId)};
+      el.innerHTML = `<option value="${bObj.id}">${bObj.name}</option>`;
+      el.value = bObj.id;
+      el.disabled = true;
+    } else {
+      el.disabled = false;
+      el.innerHTML = branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      if(branches.some(b => b.id === defBr)) el.value = defBr;
+    }
+  });
+}
+
+function changeActiveBranch(val){
+  if(!SESSION) return;
+  if(isManager() || isReceptionist() || isStaff()){
+    toast('Branch is locked to ' + branchName(SESSION.branchId));
+    return;
+  }
+  SESSION.activeBranch = val;
+  setObj('OMS_SESSION', SESSION);
+  refreshAll();
+  toast('Branch view: ' + branchName(val));
+}
+
+function addBranch(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!isOwner()){ toast('Only Owner can add branches'); return; }
+  const name = $('newBranchName').value.trim();
+  const city = $('newBranchCity').value.trim();
+  if(!name) return;
+  const id = 'BR_' + Date.now().toString().slice(-6);
+  const all = get('OMS_BRANCHES');
+  all.push({id, tenantId:tid(), name, city});
+  set('OMS_BRANCHES', all);
+  $('newBranchName').value = '';
+  $('newBranchCity').value = '';
+  populateBranchSelects();
+  renderUsersAndBranches();
+  toast('Branch added: ' + name);
+}
+
+/* ===================== SESSION & DIRECT LOGIN ===================== */
+let SESSION = null;
+
+function loadSession(){
+  SESSION = getObj('OMS_SESSION');
+  if(SESSION && SESSION.userId){
+    showMain();
+  } else {
+    showAuth();
+  }
+}
+
+function showAuth(){
+  $('authScreen').classList.remove('hide');
+  $('mainApp').classList.add('hide');
+}
+function showMain(){
+  $('authScreen').classList.add('hide');
+  $('mainApp').classList.remove('hide');
+  applySession();
+  refreshAll();
+}
+
+function switchAuth(mode){
+  $('tabLogin').classList.toggle('on', mode==='login');
+  $('tabReg').classList.toggle('on', mode==='register');
+  $('formLogin').classList.toggle('hide', mode!=='login');
+  $('formReg').classList.toggle('hide', mode!=='register');
+  $('authError').classList.add('hide');
+  $('authOk').classList.add('hide');
+}
+
+function directLogin(email, pass){
+  $('loginId').value = email;
+  $('loginPass').value = pass;
+  doLogin();
+}
+
+function doLogin(){
+  const id = ($('loginId').value || '').trim().toLowerCase();
+  const pass = $('loginPass').value;
+  if(!id || !pass){ showErr('Email/Mobile aur Password daalo'); return; }
+  ensureDemo();
+
+  // Developer Super Login
+  if((id === 'dev@omsoftware.com' || id === 'dev') && (pass === 'devmaster' || pass === 'dev123')){
+    SESSION = {userId:'DEV', tenantId:'TDEMO001', branchId:'ALL', activeBranch:'ALL', role:'developer', name:'Developer', email:'dev@omsoftware.com', bizType:'gym', bizName:'Demo Fitness Club'};
+    setObj('OMS_SESSION', SESSION);
+    showMain();
+    toast('Developer mode activated');
+    return;
+  }
+
+  const users = get('OMS_USERS');
+  const user = users.find(u => ((u.email||'').toLowerCase()===id || (u.phone||'')===id) && u.pass===pass);
+  if(!user){ showErr('Invalid credentials! Direct 1-Click Fast Login buttons try karein.'); return; }
+
+  const tenants = get('OMS_TENANTS');
+  const tenant = tenants.find(t => t.id === user.tenantId) || tenants[0] || {id:'TDEMO001', name:'Demo Fitness Club', bizType:'gym'};
+
+  const uBranch = user.branchId || 'BR_MAIN';
+  SESSION = {
+    userId: user.id,
+    tenantId: tenant.id,
+    branchId: uBranch,
+    activeBranch: (user.role === 'owner' || user.role === 'accountant') ? 'ALL' : uBranch,
+    role: (user.role || 'owner').toLowerCase(),
+    name: user.name,
+    email: user.email,
+    bizType: tenant.bizType,
+    bizName: tenant.name
+  };
+  setObj('OMS_SESSION', SESSION);
+  showMain();
+  toast('Welcome ' + user.name + ' (' + SESSION.role.toUpperCase() + ')');
+}
+
+function doRegister(){
+  const name = $('regName').value.trim();
+  const email = $('regEmail').value.trim().toLowerCase();
+  const phone = $('regPhone').value.trim();
+  const pass = $('regPass').value;
+  const bizName = $('regBizName').value.trim();
+  const branchNameInput = $('regBranchName').value.trim() || 'Main Branch';
+  const bizType = $('regBizType').value;
+
+  if(!name||!email||!phone||!pass||!bizName){ showErr('Sab required fields bharo'); return; }
+  if(pass.length<6){ showErr('Password min 6 characters'); return; }
+
+  const users = get('OMS_USERS');
+  if(users.find(u => u.email===email || u.phone===phone)){ showErr('Email/Mobile already registered'); return; }
+
+  ensureDemo();
+  const tenantId = 'T' + Date.now().toString().slice(-8);
+  const userId = 'U' + Date.now().toString().slice(-8);
+  const mainBranchId = 'BR_MAIN';
+
+  const tenants = get('OMS_TENANTS');
+  tenants.push({id:tenantId, name:bizName, bizType, created:today(), ownerId:userId});
+  set('OMS_TENANTS', tenants);
+
+  const branches = get('OMS_BRANCHES');
+  branches.push({id:mainBranchId, tenantId, name:branchNameInput, city:''});
+  set('OMS_BRANCHES', branches);
+
+  users.push({id:userId, tenantId, branchId:mainBranchId, name, email, phone, pass, role:'owner', created:today()});
+  set('OMS_USERS', users);
+
+  SESSION = {userId, tenantId, branchId:mainBranchId, activeBranch:'ALL', role:'owner', name, email, bizType, bizName};
+  setObj('OMS_SESSION', SESSION);
+
+  showOk('Account & Main Branch created! Logging in...');
+  setTimeout(showMain, 700);
+}
+
+function ensureDemo(){
+  let users = get('OMS_USERS') || [];
+  let tenants = get('OMS_TENANTS') || [];
+  let branches = get('OMS_BRANCHES') || [];
+  const tid = 'TDEMO001';
+
+  if(!tenants.find(t => t.id === tid)){
+    tenants.push({id:tid, name:"Demo Fitness Club", bizType:'gym', created:today(), ownerId:'UDEMO', plan:'Starter ₹99', paid:true});
+    set('OMS_TENANTS', tenants);
+  }
+  if(!branches.find(b => b.tenantId === tid && b.id === 'BR_MAIN')){
+    branches.push({id:'BR_MAIN', tenantId:tid, name:'Branch 1 - Main', city:'Unnao'});
+    branches.push({id:'BR_2', tenantId:tid, name:'Branch 2 - City Center', city:'Kanpur'});
+    set('OMS_BRANCHES', branches);
+  }
+
+  const demoAccounts = [
+    {id:'UDEMO',      tenantId:tid, branchId:'BR_MAIN', name:'Demo Owner',        email:'owner@demo.com',     phone:'9999999999', pass:'123456', role:'owner',        created:today()},
+    {id:'UMANAGER',   tenantId:tid, branchId:'BR_MAIN', name:'Branch 1 Manager',  email:'manager@demo.com',   phone:'8888888888', pass:'123456', role:'manager',      created:today()},
+    {id:'UACCOUNT',   tenantId:tid, branchId:'BR_MAIN', name:'Accounts Officer',  email:'accountant@demo.com',phone:'8877665544', pass:'123456', role:'accountant',   created:today()},
+    {id:'URECEPT',    tenantId:tid, branchId:'BR_MAIN', name:'Front Desk',        email:'reception@demo.com', phone:'7766554433', pass:'123456', role:'receptionist', created:today()},
+    {id:'USTAFF',     tenantId:tid, branchId:'BR_MAIN', name:'Demo Staff',        email:'staff@demo.com',     phone:'7777777777', pass:'123456', role:'staff',        created:today()}
+  ];
+
+  demoAccounts.forEach(acc => {
+    if(!users.find(u => u.email === acc.email)) users.push(acc);
+  });
+  set('OMS_USERS', users);
+
+  if(!safeStorage.getItem('OMS_DOWNLOADS')) safeStorage.setItem('OMS_DOWNLOADS', '128');
+  if(!get('OMS_LICENCES').length){
+    set('OMS_LICENCES', [
+      {id:'L1', tenant:'Demo Fitness Club', plan:'Starter ₹99', key:'OM-DEMO-2026-A1B2', valid:'2027-12-31', created:today()},
+      {id:'L2', tenant:'Sample School', plan:'Growth ₹299', key:'OM-SCH-2026-X9Y8', valid:'2027-06-30', created:today()}
+    ]);
+  }
+  if(!get('OMS_SAAS_EXP').length){
+    set('OMS_SAAS_EXP', [
+      {title:'Firebase / Hosting', amt:1200, date:today()},
+      {title:'Domain + SSL', amt:800, date:today()}
+    ]);
+  }
+}
+
+function showErr(m){ $('authError').textContent=m; $('authError').classList.remove('hide'); $('authOk').classList.add('hide'); }
+function showOk(m){ $('authOk').textContent=m; $('authOk').classList.remove('hide'); $('authError').classList.add('hide'); }
+
+function doLogout(){
+  if(!confirm('Logout?')) return;
+  safeStorage.removeItem('OMS_SESSION');
+  SESSION = null;
+  showAuth();
+  toast('Logged out');
+}
+
+/* ===================== APPLY SESSION & ROLE VISIBILITY ===================== */
+function applySession(){
+  if(!SESSION) return;
+  const b = BIZ[SESSION.bizType] || BIZ.general;
+  const r = roleKey();
+
+  populateBranchSelects();
+
+  $('userName').textContent = SESSION.name;
+  $('userRole').textContent = r.toUpperCase();
+  const scopeLabel = (isManager() || isReceptionist() || isStaff())
+    ? `${SESSION.bizName} · ${branchName(SESSION.branchId)} Only`
+    : `${SESSION.bizName} · Multi-Branch Access`;
+  $('userTenant').textContent = scopeLabel;
+  $('brandSub').textContent = SESSION.bizName + ' · ' + b.name;
+  $('bizBadge').textContent = b.icon + ' ' + b.name;
+
+  $('mAttLbl').textContent = '✅ ' + (SESSION.bizType==='car'?'VISITS':'ATTENDANCE');
+  $('mFeesLbl').textContent = '💳 ' + b.fee.toUpperCase();
+  $('mRegLbl').textContent = '📝 ' + b.rec.toUpperCase() + 'S';
+  $('mProdLbl').textContent = '📦 ' + b.prod.toUpperCase();
+  $('lblSAtt').textContent = SESSION.bizType==='car'?'Today Visits':'Today Check-in';
+  $('lblSMem').textContent = 'Active ' + b.rec + 's';
+  $('p4RegLbl').textContent = b.rec + 's';
+  $('coreReg').textContent = '📝 New ' + b.rec;
+  $('opsPay').textContent = b.fee;
+  $('secRegTitle').textContent = 'New ' + b.rec;
+  $('lblName').textContent = b.rec + ' Name *';
+  $('lblBase').textContent = 'Base ' + b.fee + ' (₹) *';
+  $('secPayTitle').textContent = 'Collect ' + b.fee;
+  $('secProdTitle').textContent = b.prod + ' Sales';
+  $('lblItem').textContent = b.prod + ' *';
+  $('secMapTitle').textContent = SESSION.bizType==='school'||SESSION.bizType==='college' ? 'Assign Teacher' : (SESSION.bizType==='car'?'Assign Sales':'Assign Trainer');
+  $('lblMapMem').textContent = b.rec + ' *';
+  $('secDietTitle').textContent = SESSION.bizType==='gym'?'🥗 Diet Plans':'Course / Plan';
+  $('rPlan').innerHTML = b.plans.map(p=>`<option>${p}</option>`).join('');
+
+  if(can('workout') || can('map') || can('shift')){
+    $('coreExtra').innerHTML = b.extra.slice(0,2).map(x=>`<div class="box" style="cursor:pointer" onclick="openSection('${x[1]}')"><div style="font-weight:800;font-size:14px">${x[0]}</div><div class="muted">Module</div></div>`).join('');
+    $('opsExtra').innerHTML = b.extra.slice(2).map(x=>`<div class="box" style="cursor:pointer" onclick="openSection('${x[1]}')"><b>${x[0]}</b><div class="muted">Module</div></div>`).join('');
+  } else {
+    $('coreExtra').innerHTML = '';
+    $('opsExtra').innerHTML = '';
+  }
+
+  $('cardAtt').classList.toggle('hide', !can('att'));
+  $('cardFees').classList.toggle('hide', !can('pay'));
+  $('cardReg').classList.toggle('hide', !can('reg'));
+  $('cardStaff').classList.toggle('hide', !can('staff'));
+  $('cardProd').classList.toggle('hide', !can('prod'));
+  $('cardCash').classList.toggle('hide', !can('pnl'));
+  $('cardExp').classList.toggle('hide', !can('exp'));
+
+  $('coreBoxReg').classList.toggle('hide', !can('reg'));
+  $('coreBoxAtt').classList.toggle('hide', !can('att'));
+  $('coreBoxStaff').classList.toggle('hide', !can('staff'));
+  $('coreBoxLeave').classList.toggle('hide', !can('leave'));
+  $('coreBoxSal').classList.toggle('hide', !can('salary'));
+  $('coreBoxImp').classList.toggle('hide', !can('import'));
+  $('btnExportCore').classList.toggle('hide', !can('export'));
+
+  $('opsBoxPay').classList.toggle('hide', !can('pay'));
+  $('opsBoxEnq').classList.toggle('hide', !can('enq'));
+  $('opsBoxPend').classList.toggle('hide', !can('pending'));
+  $('opsBoxExp').classList.toggle('hide', !can('exp'));
+  $('opsBoxPnl').classList.toggle('hide', !can('pnl'));
+  $('opsBoxExpCsv').classList.toggle('hide', !can('export'));
+
+  if(isStaff()){
+    $('coreAttSub').textContent = 'Self Check-In & View Only';
+    $('coreSalSub').textContent = 'View My Salary Slips Only';
+  } else {
+    $('coreAttSub').textContent = 'Check-in & View';
+    $('coreSalSub').textContent = 'Slips & Auto Route';
+  }
+
+  buildMenus();
+  if(r === 'developer') openSection('secDev');
+  else showPage('page1');
+}
+
+/* ===================== MENUS ===================== */
+function buildMenus(){
+  const b = BIZ[SESSION.bizType] || BIZ.general;
+  const r = roleKey();
+
+  const allItems = [
+    {label:'Live Dashboard', page:'page1', sec:null, perm:'dashboard'},
+    {label:'New '+b.rec, page:'page2', sec:'secReg', perm:'reg'},
+    {label:'Attendance', page:'page2', sec:'secAttendance', perm:'att'},
+    {label:'Staff', page:'page2', sec:'secStaff', perm:'staff'},
+    {label:'Leave', page:'page2', sec:'secLeave', perm:'leave'},
+    {label:'Salary', page:'page2', sec:'secSalary', perm:'salary'},
+    {label:b.fee, page:'page3', sec:'secPay', perm:'pay'},
+    {label:'Pending Dues', page:'page3', sec:'secPending', perm:'pending'},
+    {label:b.prod, page:'page3', sec:'secProd', perm:'prod'},
+    {label:'Enquiry', page:'page3', sec:'secEnq', perm:'enq'},
+    {label:'Expenses', page:'page3', sec:'secExp', perm:'exp'},
+    {label:'P&L', page:'page3', sec:'secPnL', perm:'pnl'},
+    ...b.extra.map(x => ({label:x[0], page:'page2', sec:x[1], perm:x[1]==='secShift'?'shift':'map'})),
+    {label:'Setup', page:'page4', sec:'secSetup', perm:'setup'},
+    {label:'Upgrade', page:'page4', sec:'secUpgrade', perm:'upgrade'},
+    {label:'📥 Old Data Upload', page:'page4', sec:'secImport', perm:'import'},
+    {label:'👥 Users & Branches', page:'page4', sec:'secUsers', perm:'users'},
+    {label:'🛠️ Developer Panel', page:'page4', sec:'secDev', perm:'all'},
+    {label:'Export Excel', page:'page4', sec:null, perm:'export'}
+  ];
+
+  const items = allItems.filter(item => {
+    if(r === 'developer') return true;
+    if(item.perm === 'all') return false;
+    return can(item.perm);
+  });
+
+  $('drawerList').innerHTML = items.map(m =>
+    `<button type="button" class="ctrl" onclick="menuClick('${m.page}','${m.sec||''}')"><span>${m.label}</span><span>→</span></button>`
+  ).join('');
+
+  const gridItems = items.filter(i => i.sec || i.page==='page1').slice(0,18);
+  $('gridTools').innerHTML = gridItems.map((g,i) =>
+    `<div class="tile" onclick="menuClick('${g.page}','${g.sec||''}')">
+      <div class="idx">${String(i+1).padStart(2,'0')}</div>
+      <div class="ico">${g.label.includes('Live')?'📊':g.label.includes('Staff')?'👤':g.label.includes('Salary')?'💵':g.label.includes('Upload')?'📥':g.label.includes('Users')?'👥':'⭐'}</div>
+      <div class="ttl">${g.label.replace(/[📥🛠️👥]/g,'').trim().slice(0,18)}</div>
+    </div>`
+  ).join('');
+}
+
+function menuClick(page, sec){
+  closeDrawer();
+  if(!sec){ exportCSV(); return; }
+  showPage(page);
+  openSection(sec);
+}
+
+/* ===================== UI NAV ===================== */
+function openDrawer(){ $('drawer').classList.add('open'); }
+function closeDrawer(){ $('drawer').classList.remove('open'); }
+function toggleTheme(){ document.body.classList.toggle('light'); toast('Theme changed'); }
+
+function showPage(pid){
+  ['page1','page2','page3','page4'].forEach(p => $(p).classList.toggle('hide', p!==pid));
+  ['ptab1','ptab2','ptab3','ptab4'].forEach((t,i) => $(t).classList.toggle('on', 'page'+(i+1)===pid));
+  ['d1','d2','d3','d4'].forEach((d,i) => $(d).classList.toggle('on', 'page'+(i+1)===pid));
+  $('workspace').classList.add('hide');
+}
+
+function openSection(id){
+  const permMap = {
+    secReg:'reg', secAttendance:'att', secStaff:'staff', secLeave:'leave', secSalary:'salary',
+    secPay:'pay', secPending:'pending', secProd:'prod', secEnq:'enq', secExp:'exp', secPnL:'pnl',
+    secWorkout:'workout', secDiet:'diet', secMap:'map', secShift:'shift', secInv:'inv',
+    secSetup:'setup', secUpgrade:'upgrade', secImport:'import', secUsers:'users', secDev:'all'
+  };
+  const needed = permMap[id];
+  if(needed && !can(needed)){
+    toast('Access denied for ' + roleKey().toUpperCase());
+    return;
+  }
+
+  $('workspace').classList.remove('hide');
+  const secs = ['secReg','secAttendance','secStaff','secLeave','secSalary','secPay','secPending','secProd','secEnq','secExp','secPnL','secWorkout','secDiet','secMap','secShift','secInv','secSetup','secUpgrade','secDev','secImport','secUsers'];
+  secs.forEach(s => { if($(s)) $(s).classList.toggle('hide', s!==id); });
+
+  populateBranchSelects();
+  if(id === 'secDev') renderDev();
+  if(id === 'secMap') fillStaffSelect();
+  if(id === 'secUsers') renderUsersAndBranches();
+
+  if($('aName')){ $('aName').readOnly = false; }
+  if($('aRole')){ $('aRole').disabled = false; }
+  if($('lName')){ $('lName').readOnly = false; }
+  if($('salName')){ $('salName').readOnly = false; }
+  if($('staffStrictBanner')) $('staffStrictBanner').style.display = 'none';
+  if($('qrBoxArea')) $('qrBoxArea').style.display = '';
+  if($('formSalary')) $('formSalary').style.display = '';
+  if($('btnSalImp')) $('btnSalImp').style.display = '';
+  if($('formShift')) $('formShift').style.display = '';
+
+  if(isStaff()){
+    if(id === 'secAttendance'){
+      $('staffStrictBanner').style.display = 'block';
+      $('qrBoxArea').style.display = 'none';
+      $('aName').value = SESSION.name;
+      $('aName').readOnly = true;
+      $('aRole').value = 'Staff';
+      $('aRole').disabled = true;
+    }
+    if(id === 'secLeave'){
+      $('lName').value = SESSION.name;
+      $('lName').readOnly = true;
+    }
+    if(id === 'secSalary'){
+      $('formSalary').style.display = 'none';
+      $('btnSalImp').style.display = 'none';
+    }
+    if(id === 'secShift'){
+      $('formShift').style.display = 'none';
+    }
+  }
+
+  $('workspace').scrollIntoView({behavior:'smooth'});
+}
+function closeWS(){ $('workspace').classList.add('hide'); }
+
+/* ===================== DATA ===================== */
+function tget(key){
+  const rows = get(key).filter(x => x.tenantId === tid());
+  const bf = effectiveBranchFilter();
+  if(!bf || bf === 'ALL') return rows;
+  return rows.filter(x => (x.branchId || 'BR_MAIN') === bf);
+}
+
+function tpush(key, obj, chosenBranch){
+  obj.tenantId = tid();
+  obj.branchId = chosenBranch || defaultWriteBranch();
+  obj.date = obj.date || today();
+  const arr = get(key);
+  arr.unshift(obj);
+  set(key, arr);
+}
+
+function addReg(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('reg')){ toast('No permission to add registration'); return; }
+  const br = $('rBranch')?.value || defaultWriteBranch();
+  const base=num($('rBase').value), paid=num($('rPaid').value);
+  tpush('OMS_REGS', {id:'R'+Date.now().toString().slice(-6), name:$('rName').value.trim(), phone:$('rPhone').value.trim(), plan:$('rPlan').value, base, paid, due:Math.max(0,base-paid), mode:$('rMode').value}, br);
+  if(paid>0) tpush('OMS_COLS', {name:$('rName').value.trim(), amount:paid, mode:$('rMode').value, type:'Reg'}, br);
+  $('rName').value=''; $('rPhone').value=''; $('rBase').value=''; $('rPaid').value='';
+  refreshAll(); toast('Saved in ' + branchName(br) + ' ✓');
+}
+
+function markAtt(e){
+  if(e && e.preventDefault) e.preventDefault();
+  const br = $('aBranch')?.value || defaultWriteBranch();
+  let name = $('aName').value.trim();
+  let role = $('aRole').value;
+  if(isStaff()){
+    name = SESSION.name;
+    role = 'Staff';
+  }
+  tpush('OMS_ATT', {name, role, method:'Self Check-In ('+nowTime()+')'}, br);
+  if(!isStaff()){ $('aName').value=''; }
+  refreshAll();
+  toast(isStaff() ? 'Your check-in recorded (View Only) ✓' : 'Attendance marked ✓');
+}
+
+function simQR(){
+  if(isStaff()){ toast('QR simulation disabled in Strict Staff mode'); return; }
+  const br = $('aBranch')?.value || defaultWriteBranch();
+  const n = prompt('Name for QR:','Demo Member');
+  if(!n) return;
+  tpush('OMS_ATT', {name:n.trim(), role:'Member', method:'QR ('+nowTime()+')'}, br);
+  refreshAll(); toast('QR Check-in ✓');
+}
+
+function addStaff(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('staff')){ toast('No permission to add staff'); return; }
+  const br = $('sBranch')?.value || defaultWriteBranch();
+  tpush('OMS_STAFF', {name:$('sName').value.trim(), dept:$('sDept').value, phone:$('sPhone').value.trim(), sal:num($('sSal').value)}, br);
+  $('sName').value=''; $('sPhone').value=''; $('sSal').value='';
+  refreshAll(); toast('Staff added to ' + branchName(br));
+}
+
+function addLeave(e){
+  if(e && e.preventDefault) e.preventDefault();
+  const br = $('lBranch')?.value || defaultWriteBranch();
+  let name = $('lName').value.trim();
+  if(isStaff()) name = SESSION.name;
+  tpush('OMS_LEAVE', {name, date:$('lDate').value, reason:$('lReason').value.trim()}, br);
+  if(!isStaff()){ $('lName').value=''; }
+  $('lReason').value='';
+  refreshAll(); toast('Leave submitted');
+}
+
+function addSalary(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(isStaff() || !canEdit('salary')){ toast('Not allowed to generate salary'); return; }
+  const br = $('salBranch')?.value || defaultWriteBranch();
+  const name = $('salName').value.trim();
+  const amt = num($('salAmt').value);
+  const month = $('salMonth') ? $('salMonth').value : today().slice(0,7);
+  const mode = $('salMode') ? $('salMode').value : 'Cash';
+
+  tpush('OMS_SAL', {name, amt, month, mode}, br);
+
+  const staff = get('OMS_STAFF');
+  const s = staff.find(x => x.tenantId === tid() && x.name.toLowerCase() === name.toLowerCase());
+  if(s){
+    s.lastSalary = amt;
+    s.lastSalaryDate = today();
+    set('OMS_STAFF', staff);
+  }
+
+  $('salName').value=''; $('salAmt').value='';
+  refreshAll();
+  toast('Salary slip generated ✓');
+}
+
+function addPay(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('pay')){ toast('No permission to collect payment'); return; }
+  const br = $('pBranch')?.value || defaultWriteBranch();
+  const paid=num($('pPaid').value);
+  tpush('OMS_PAY', {name:$('pName').value.trim(), phone:$('pPhone').value.trim(), paid, due:num($('pDue').value), mode:$('pMode').value, status:$('pStatus').value}, br);
+  if(paid>0) tpush('OMS_COLS', {name:$('pName').value.trim(), amount:paid, mode:$('pMode').value, type:'Pay'}, br);
+  $('pName').value=''; $('pPhone').value=''; $('pPaid').value=''; $('pDue').value='0';
+  refreshAll(); toast('Payment saved');
+}
+
+function addProd(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('prod')){ toast('No permission'); return; }
+  const br = $('prBranch')?.value || defaultWriteBranch();
+  const tot=num($('prTot').value), paid=num($('prPaid').value);
+  tpush('OMS_PROD', {name:$('prName').value.trim(), phone:$('prPhone').value.trim(), item:$('prItem').value.trim(), total:tot, paid, due:Math.max(0,tot-paid), promise:$('prDate').value}, br);
+  if(paid>0) tpush('OMS_COLS', {name:$('prName').value.trim(), amount:paid, mode:'Cash', type:'Prod'}, br);
+  $('prName').value=''; $('prPhone').value=''; $('prItem').value=''; $('prTot').value=''; $('prPaid').value='';
+  refreshAll(); toast('Bill saved');
+}
+
+function addEnq(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('enq')){ toast('No permission'); return; }
+  const br = $('eBranch')?.value || defaultWriteBranch();
+  tpush('OMS_ENQ', {name:$('eName').value.trim(), phone:$('ePhone').value.trim(), note:$('eNote').value.trim()}, br);
+  $('eName').value=''; $('ePhone').value=''; $('eNote').value='';
+  refreshAll(); toast('Lead added');
+}
+
+function addExp(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!canEdit('exp')){ toast('No permission to add expense'); return; }
+  const br = $('xBranch')?.value || defaultWriteBranch();
+  tpush('OMS_EXP', {title:$('xTitle').value.trim(), amt:num($('xAmt').value)}, br);
+  $('xTitle').value=''; $('xAmt').value='';
+  refreshAll(); toast('Expense saved');
+}
+
+function addWO(e){
+  if(e && e.preventDefault) e.preventDefault();
+  tpush('OMS_WO', {name:$('wName').value.trim(), plan:$('wPlan').value, notes:$('wNotes').value.trim()});
+  $('wName').value=''; $('wNotes').value='';
+  refreshAll(); toast('Workout assigned');
+}
+function addDiet(e){
+  if(e && e.preventDefault) e.preventDefault();
+  tpush('OMS_DIET', {name:$('dName').value.trim(), goal:$('dGoal').value, notes:$('dNotes').value.trim()});
+  $('dName').value=''; $('dNotes').value='';
+  refreshAll(); toast('Plan assigned');
+}
+function addMap(e){
+  if(e && e.preventDefault) e.preventDefault();
+  tpush('OMS_MAP', {member:$('mMem').value.trim(), to:$('mTo').value});
+  $('mMem').value='';
+  refreshAll(); toast('Mapped ✓');
+}
+function addShift(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(isStaff()){ toast('Staff cannot add shifts'); return; }
+  tpush('OMS_SHIFT', {name:$('shName').value.trim(), date:$('shDate').value, slot:$('shSlot').value, role:$('shRole').value.trim()||'Staff'});
+  $('shName').value=''; $('shRole').value='';
+  refreshAll(); toast('Shift added');
+}
+function addInv(e){
+  if(e && e.preventDefault) e.preventDefault();
+  tpush('OMS_INV', {name:$('iName').value.trim(), price:num($('iPrice').value), status:$('iStatus').value, notes:$('iNotes').value.trim()});
+  $('iName').value=''; $('iPrice').value=''; $('iNotes').value='';
+  refreshAll(); toast('Inventory added');
+}
+
+function fillStaffSelect(){
+  const staff = tget('OMS_STAFF');
+  $('mTo').innerHTML = '<option value="">— Select —</option>' + staff.map(s=>`<option value="${s.name}">${s.name} (${s.dept})</option>`).join('');
+}
+
+function saveSetup(){
+  if(!isOwner()){ toast('Only Owner can edit business setup'); return; }
+  const name = $('cfgName').value.trim();
+  const type = $('cfgType').value;
+  if(name){
+    const tenants = get('OMS_TENANTS');
+    const t = tenants.find(x => x.id === tid());
+    if(t){ t.name = name; t.bizType = type; set('OMS_TENANTS', tenants); }
+    SESSION.bizName = name;
+    SESSION.bizType = type;
+    setObj('OMS_SESSION', SESSION);
+    applySession();
+    toast('Setup saved');
+  }
+}
+
+function addUser(e){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!isOwner()){ toast('Only Owner can create user logins'); return; }
+  const name = $('uName').value.trim();
+  const email = $('uEmail').value.trim().toLowerCase();
+  const pass = $('uPass').value;
+  const role = $('uRole').value;
+  const phone = $('uPhone').value.trim();
+  const brId = $('uBranch')?.value || 'BR_MAIN';
+
+  if(pass.length < 6){ toast('Password min 6 characters'); return; }
+  const users = get('OMS_USERS');
+  if(users.find(u => (u.email||'').toLowerCase() === email)){
+    toast('Email already exists');
+    return;
+  }
+
+  users.push({
+    id: 'U' + Date.now().toString().slice(-8),
+    tenantId: tid(),
+    branchId: brId,
+    name, email, phone, pass,
+    role,
+    created: today()
+  });
+  set('OMS_USERS', users);
+  $('uName').value=''; $('uEmail').value=''; $('uPass').value=''; $('uPhone').value='';
+  renderUsersAndBranches();
+  toast(role.toUpperCase() + ' created for ' + branchName(brId));
+}
+
+function renderUsersAndBranches(){
+  const allUsers = get('OMS_USERS').filter(u => u.tenantId === tid());
+  if($('usersList')){
+    $('usersList').innerHTML = allUsers.map(u => `
+      <div class="list">
+        <b>${u.name}</b> <span class="role-tag">${(u.role||'owner').toUpperCase()}</span><span class="b-tag">${branchName(u.branchId||'BR_MAIN')}</span>
+        <div class="muted">${u.email} ${u.phone ? '· '+u.phone : ''}</div>
+      </div>
+    `).join('') || '<div class="muted">No users yet.</div>';
+  }
+  if($('branchList')){
+    const brs = getBranches();
+    $('branchList').innerHTML = brs.map(b => `
+      <div class="list cyan"><b>🏢 ${b.name}</b> ${b.city ? '· '+b.city : ''} <span class="muted">(${b.id})</span></div>
+    `).join('');
+  }
+}
+
+/* ===================== REFRESH ALL ===================== */
+function refreshAll(){
+  if(!SESSION) return;
+  const regs = tget('OMS_REGS');
+  let att = tget('OMS_ATT').filter(a => a.date === today());
+  if(isStaff()){
+    att = att.filter(a => (a.name||'').toLowerCase() === (SESSION.name||'').toLowerCase());
+  }
+  const staff = tget('OMS_STAFF');
+  const cols = tget('OMS_COLS');
+  const prods = tget('OMS_PROD');
+  const pays = tget('OMS_PAY');
+  const exps = tget('OMS_EXP');
+
+  const feesSum = cols.filter(c => c.type==='Pay'||c.type==='Reg').reduce((a,b)=>a+num(b.amount),0);
+  const prodSum = cols.filter(c => c.type==='Prod').reduce((a,b)=>a+num(b.amount),0);
+  const cash = cols.filter(c => c.mode==='Cash').reduce((a,b)=>a+num(b.amount),0);
+  const online = cols.filter(c => c.mode==='Online').reduce((a,b)=>a+num(b.amount),0);
+  const expSum = exps.reduce((a,b)=>a+num(b.amt),0);
+  const todayCol = cols.filter(c => c.date===today()).reduce((a,b)=>a+num(b.amount),0);
+
+  $('mAtt').textContent = att.length;
+  $('mFees').textContent = rs(feesSum);
+  $('mReg').textContent = regs.length;
+  $('mStaff').textContent = staff.length;
+  $('mProd').textContent = rs(prodSum);
+  $('mCash').textContent = rs(cash)+' / '+rs(online);
+  $('mExp').textContent = rs(expSum);
+  $('sAtt').textContent = att.length;
+  $('sCol').textContent = rs(todayCol);
+  $('sMem').textContent = regs.length;
+  $('p4Col').textContent = rs(cash+online);
+  $('p4Reg').textContent = regs.length;
+  $('p4Att').textContent = att.length;
+
+  $('regList').innerHTML = regs.map(m => `<div class="list"><b>${m.name}</b> (${m.phone}) <span class="b-tag">${branchName(m.branchId)}</span> — ${m.plan} | Paid ${rs(m.paid)} | Due <span style="color:var(--red)">${rs(m.due)}</span></div>`).join('') || '<div class="muted">No records</div>';
+
+  $('attList').innerHTML = att.map(a => `<div class="list green"><b>${a.name}</b> [${a.role}] <span class="b-tag">${branchName(a.branchId)}</span> — ${a.method||'Manual'} · <span class="muted">Locked</span></div>`).join('') || '<div class="muted">No attendance today</div>';
+
+  $('staffList').innerHTML = staff.map(s => {
+    const lastSal = s.lastSalary ? ` | Last Salary: ${rs(s.lastSalary)}` : '';
+    return `<div class="list"><b>${s.name}</b> — ${s.dept} (${s.phone}) <span class="b-tag">${branchName(s.branchId)}</span> | Base ${rs(s.sal)}${lastSal}</div>`;
+  }).join('') || '<div class="muted">No staff</div>';
+
+  let leaves = tget('OMS_LEAVE');
+  if(isStaff()) leaves = leaves.filter(l => (l.name||'').toLowerCase() === (SESSION.name||'').toLowerCase());
+  $('leaveList').innerHTML = leaves.map(l => `<div class="list red"><b>${l.name}</b> on ${l.date} <span class="b-tag">${branchName(l.branchId)}</span> — ${l.reason}</div>`).join('') || '<div class="muted">No leaves</div>';
+
+  let salaries = tget('OMS_SAL');
+  if(isStaff()){
+    salaries = salaries.filter(s => (s.name||'').toLowerCase() === (SESSION.name||'').toLowerCase());
+  }
+  $('salList').innerHTML = salaries.map(s => `<div class="list green"><b>${s.name}</b> — ${rs(s.amt)} <span class="b-tag">${branchName(s.branchId)}</span> ${s.month ? '('+s.month+')' : ''} ${s.mode ? '· '+s.mode : ''}</div>`).join('') || '<div class="muted">No slips</div>';
+
+  $('payList').innerHTML = pays.map(p => `<div class="list"><b>${p.name}</b> — ${rs(p.paid)} | Due ${rs(p.due)} (${p.status}) <span class="b-tag">${branchName(p.branchId)}</span></div>`).join('') || '<div class="muted">No payments</div>';
+  $('prodList').innerHTML = prods.map(p => `<div class="list"><b>${p.name}</b> (${p.item}) — ${rs(p.total)} | Paid ${rs(p.paid)} <span class="b-tag">${branchName(p.branchId)}</span></div>`).join('') || '<div class="muted">No bills</div>';
+  $('enqList').innerHTML = tget('OMS_ENQ').map(e => `<div class="list blue"><b>${e.name}</b> (${e.phone}) — ${e.note} <span class="b-tag">${branchName(e.branchId)}</span></div>`).join('') || '<div class="muted">No leads</div>';
+  $('expList').innerHTML = exps.map(x => `<div class="list red"><b>${x.title}</b> — ${rs(x.amt)} <span class="b-tag">${branchName(x.branchId)}</span></div>`).join('') || '<div class="muted">No expenses</div>';
+
+  const pend = regs.filter(r => num(r.due)>0).concat(pays.filter(p => num(p.due)>0));
+  $('pendList').innerHTML = pend.map(p => {
+    const ph = String(p.phone||'').replace(/\D/g,'').slice(-10);
+    const wa = `https://wa.me/91${ph}?text=${encodeURIComponent('Namaste '+p.name+' ji, aapka payment pending hai. - '+SESSION.bizName)}`;
+    return `<div class="list red" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${p.name}</b> <span class="b-tag">${branchName(p.branchId)}</span><div class="muted">Due: ${rs(p.due)}</div></div><a class="btn btn-wa" href="${wa}" target="_blank">WA</a></div>`;
+  }).join('') || '<div class="muted">No pending dues 🎉</div>';
+
+  $('pnlBox').innerHTML = `
+    <div class="list green">Scope: <b>${branchName(effectiveBranchFilter())}</b><br>Total Collection: <b>${rs(cash+online)}</b><br><span class="muted">Cash ${rs(cash)} | Online ${rs(online)}</span></div>
+    <div class="list red">Total Expenses: <b>${rs(expSum)}</b></div>
+    <div class="list" style="border-left-color:var(--gold)">Net: <b style="color:var(--gold)">${rs(cash+online-expSum)}</b></div>`;
+
+  if($('woList')) $('woList').innerHTML = tget('OMS_WO').map(w=>`<div class="list"><b>${w.name}</b> — ${w.plan}</div>`).join('')||'<div class="muted">None</div>';
+  if($('dietList')) $('dietList').innerHTML = tget('OMS_DIET').map(d=>`<div class="list green"><b>${d.name}</b> — ${d.goal}</div>`).join('')||'<div class="muted">None</div>';
+  if($('mapList')) $('mapList').innerHTML = tget('OMS_MAP').map(m=>`<div class="list blue"><b>${m.member}</b> → ${m.to}</div>`).join('')||'<div class="muted">None</div>';
+  if($('shiftList')) $('shiftList').innerHTML = tget('OMS_SHIFT').map(s=>`<div class="list"><b>${s.name}</b> — ${s.slot} (${s.date})</div>`).join('')||'<div class="muted">None</div>';
+  if($('invList')) $('invList').innerHTML = tget('OMS_INV').map(i=>`<div class="list"><b>${i.name}</b> — ${rs(i.price)} | ${i.status}</div>`).join('')||'<div class="muted">None</div>';
+}
+
+function exportCSV(){
+  if(!can('export')){ toast('Export not allowed for your role'); return; }
+  const rows = [['Type','Branch','Name','Detail','Amount','Date']];
+  tget('OMS_REGS').forEach(r => rows.push(['Reg',branchName(r.branchId),r.name,r.phone,r.paid,r.date]));
+  tget('OMS_PAY').forEach(p => rows.push(['Pay',branchName(p.branchId),p.name,p.phone,p.paid,p.date]));
+  tget('OMS_PROD').forEach(p => rows.push(['Prod',branchName(p.branchId),p.name,p.item,p.paid,p.date]));
+  tget('OMS_EXP').forEach(x => rows.push(['Exp',branchName(x.branchId),x.title,'',x.amt,x.date]));
+  tget('OMS_ATT').forEach(a => rows.push(['Att',branchName(a.branchId),a.name,a.role,'',a.date]));
+  const csv = rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = `OmERP_${SESSION.bizName.replace(/\s/g,'_')}_${today()}.csv`;
+  a.click();
+  toast('CSV / Excel downloaded');
+}
+
+/* ===================== DEVELOPER PANEL ===================== */
+function renderDev(){
+  const tenants = get('OMS_TENANTS') || [];
+  const users = get('OMS_USERS') || [];
+  const licences = get('OMS_LICENCES') || [];
+  const saasExp = get('OMS_SAAS_EXP') || [];
+  const downloads = Number(safeStorage.getItem('OMS_DOWNLOADS') || 0);
+
+  const paidCount = tenants.filter(t => t.paid || (t.plan && t.plan.indexOf('₹')>-1)).length || licences.length;
+  const revenue = licences.reduce((s,l) => {
+    if(l.plan && l.plan.indexOf('299')>-1) return s+299;
+    if(l.plan && l.plan.indexOf('599')>-1) return s+599;
+    return s+99;
+  }, 0);
+  const loss = saasExp.reduce((s,e) => s + num(e.amt), 0);
+  const profit = revenue - loss;
+
+  if($('devDownloads')) $('devDownloads').textContent = downloads;
+  if($('devPaid')) $('devPaid').textContent = paidCount;
+  if($('devActive')) $('devActive').textContent = tenants.length;
+  if($('devRevenue')) $('devRevenue').textContent = rs(revenue);
+  if($('devProfit')) $('devProfit').textContent = rs(profit);
+  if($('devLoss')) $('devLoss').textContent = rs(loss);
+
+  $('devStats').innerHTML = `
+    Total Tenants: <b>${tenants.length}</b> &nbsp;|&nbsp; Users: <b>${users.length}</b><br>
+    Licence Keys Issued: <b>${licences.length}</b><br>
+    Logged in as: <b>${SESSION.name}</b> (${SESSION.role})
+  `;
+
+  $('devTenants').innerHTML = tenants.map(t => {
+    const owner = users.find(u => u.id === t.ownerId);
+    const lic = licences.find(l => l.tenant === t.name);
+    return `<div class="list">
+      <b>${t.name}</b> (${BIZ[t.bizType]?.name || t.bizType})
+      <div class="muted">Owner: ${owner?.name || '-'} | Created: ${t.created || '-'}</div>
+      <div class="muted">Plan: ${t.plan || lic?.plan || 'Free'} ${lic ? ' | Key: '+lic.key : ''}</div>
+    </div>`;
+  }).join('') || '<div class="muted">No tenants yet</div>';
+
+  $('licList').innerHTML = licences.map(l => `
+    <div class="list">
+      <b>${l.tenant}</b> — ${l.plan}
+      <div class="muted">Key: <b style="color:var(--gold)">${l.key}</b> | Valid: ${l.valid || 'Lifetime'}</div>
+    </div>
+  `).join('') || '<div class="muted">No licence keys issued</div>';
+
+  $('saasExpList').innerHTML = saasExp.map(e => `
+    <div class="list red"><b>${e.title}</b> — ${rs(e.amt)} (${e.date})</div>
+  `).join('') || '<div class="muted">No SaaS expenses</div>';
+}
+
+function addLicence(e){
+  if(e && e.preventDefault) e.preventDefault();
+  const tenant = $('licTenant').value.trim();
+  const plan = $('licPlan').value;
+  let key = $('licKey').value.trim();
+  if(!key) key = 'OM-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Date.now().toString().slice(-4);
+  const valid = $('licValid').value || 'Lifetime';
+  const list = get('OMS_LICENCES');
+  list.unshift({id:'L'+Date.now().toString().slice(-6), tenant, plan, key, valid, created:today()});
+  set('OMS_LICENCES', list);
+
+  const tenants = get('OMS_TENANTS');
+  const t = tenants.find(x => x.name.toLowerCase() === tenant.toLowerCase());
+  if(t){ t.paid = true; t.plan = plan; set('OMS_TENANTS', tenants); }
+
+  let dl = Number(safeStorage.getItem('OMS_DOWNLOADS')||0);
+  safeStorage.setItem('OMS_DOWNLOADS', String(dl+1));
+
+  $('licTenant').value=''; $('licKey').value='';
+  renderDev();
+  toast('Licence issued ✓');
+}
+
+function addSaaSExp(e){
+  if(e && e.preventDefault) e.preventDefault();
+  const list = get('OMS_SAAS_EXP');
+  list.unshift({title:$('saasExpTitle').value.trim(), amt:num($('saasExpAmt').value), date:today()});
+  set('OMS_SAAS_EXP', list);
+  $('saasExpTitle').value=''; $('saasExpAmt').value='';
+  renderDev();
+  toast('SaaS expense added');
+}
+
+function genReport(type){
+  const tenants = get('OMS_TENANTS') || [];
+  const licences = get('OMS_LICENCES') || [];
+  const saasExp = get('OMS_SAAS_EXP') || [];
+  const downloads = Number(safeStorage.getItem('OMS_DOWNLOADS')||0);
+  const revenue = licences.reduce((s,l) => {
+    if(l.plan && l.plan.indexOf('299')>-1) return s+299;
+    if(l.plan && l.plan.indexOf('599')>-1) return s+599;
+    return s+99;
+  }, 0);
+  const loss = saasExp.reduce((s,e)=>s+num(e.amt),0);
+
+  const title = type === 'annual' ? 'ANNUAL REPORT 2026' : 'MONTHLY REPORT — ' + new Date().toLocaleString('en-IN',{month:'long',year:'numeric'});
+  $('reportBox').innerHTML = `
+    <div class="list" style="border-left-color:var(--gold)">
+      <b>${title}</b><br><br>
+      Total Downloads / Installs: <b>${downloads}</b><br>
+      Active Tenants: <b>${tenants.length}</b><br>
+      Paid Customers: <b>${licences.length}</b><br>
+      Total Revenue: <b style="color:var(--green)">${rs(revenue)}</b><br>
+      SaaS Expenses: <b style="color:var(--red)">${rs(loss)}</b><br>
+      Net Profit: <b style="color:var(--gold)">${rs(revenue - loss)}</b><br><br>
+      <span class="muted">Generated on ${today()}</span>
+    </div>
+  `;
+  toast(type === 'annual' ? 'Annual report ready' : 'Monthly report ready');
+}
+
+/* ===================== SMART IMPORT ===================== */
+function smartImport(){
+  if(!can('import')){ toast('Import not allowed for your role'); return; }
+  const type = $('impType').value;
+  const raw = $('impData').value.trim();
+  if(!raw){ toast('Data paste karo'); return; }
+  const br = defaultWriteBranch();
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+  let success = 0, errors = [];
+
+  lines.forEach((line, idx) => {
+    const parts = line.split(/,|	/).map(p => p.trim()).filter(p => p);
+    try {
+      if(type === 'staff'){
+        if(parts.length < 2) throw 'Need Name, Role';
+        tpush('OMS_STAFF', {name:parts[0], dept:parts[1]||'Other', phone:parts[2]||'', sal:num(parts[3]||0)}, br);
+        success++;
+      } else if(type === 'salary'){
+        if(parts.length < 2) throw 'Need Name, Amount';
+        const name = parts[0], amt = num(parts[1]), month = parts[2] || today().slice(0,7);
+        tpush('OMS_SAL', {name, amt, month, mode:'Cash'}, br);
+        const staff = get('OMS_STAFF');
+        const s = staff.find(x => x.tenantId === tid() && x.name.toLowerCase() === name.toLowerCase());
+        if(s){ s.lastSalary = amt; s.lastSalaryDate = today(); set('OMS_STAFF', staff); }
+        success++;
+      } else if(type === 'reg'){
+        if(parts.length < 2) throw 'Need Name, Phone';
+        const base = num(parts[3] || 0);
+        tpush('OMS_REGS', {id:'R'+Date.now().toString().slice(-5)+idx, name:parts[0], phone:parts[1], plan:parts[2]||'Regular', base, paid:base, due:0, mode:'Cash'}, br);
+        if(base > 0) tpush('OMS_COLS', {name:parts[0], amount:base, mode:'Cash', type:'Reg'}, br);
+        success++;
+      } else if(type === 'pay'){
+        if(parts.length < 3) throw 'Need Name, Phone, Amount';
+        const paid = num(parts[2]);
+        tpush('OMS_PAY', {name:parts[0], phone:parts[1], paid, due:num(parts[3]||0), mode:'Cash', status:num(parts[3]||0)>0?'Pending':'Paid'}, br);
+        if(paid > 0) tpush('OMS_COLS', {name:parts[0], amount:paid, mode:'Cash', type:'Pay'});
+        success++;
+      } else if(type === 'att'){
+        tpush('OMS_ATT', {name:parts[0], role:parts[1]||'Member', method:'Import'}, br);
+        success++;
+      } else if(type === 'exp'){
+        if(parts.length < 2) throw 'Need Title, Amount';
+        tpush('OMS_EXP', {title:parts[0], amt:num(parts[1])}, br);
+        success++;
+      }
+    } catch(err){
+      errors.push('Line '+(idx+1)+': '+err);
+    }
+  });
+
+  $('impResult').innerHTML = `
+    <div class="list green"><b>${success} records</b> imported into <b>${branchName(br)}</b></div>
+    ${errors.length ? '<div class="list red">'+errors.join('<br>')+'</div>' : ''}
+  `;
+  refreshAll();
+  toast(success + ' records uploaded');
+}
+
+/* ===================== INIT ===================== */
+ensureDemo();
+const desk = $('deskMonth');
+if(desk) desk.textContent = new Date().toLocaleString('en-IN',{month:'long',year:'numeric'});
+loadSession();
+</script>
+</body>
+</html>
